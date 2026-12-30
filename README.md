@@ -158,7 +158,7 @@ Built with React, TypeScript, Node.js, Express and SQLite.
 
 ## Help and licence
 
-Ideas and fixes are welcome: [CONTRIBUTING.md](CONTRIBUTING.md). Security problems: [SECURITY.md](SECURITY.md).
+What comes next: [the roadmap](docs/ROADMAP.md). Ideas and fixes are welcome: [CONTRIBUTING.md](CONTRIBUTING.md). Security problems: [SECURITY.md](SECURITY.md).
 
 [AGPL-3.0](LICENSE): free to use, change and share. If you offer a changed version to others over a network, share your changes too.
 

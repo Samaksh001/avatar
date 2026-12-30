@@ -1,0 +1,29 @@
+name: Something is not working
+description: Tell us what went wrong
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "Please leave out real company names, phone numbers, GSTINs, bills and keys. For a security problem, use SECURITY.md instead."
+  - type: dropdown
+    id: part
+    attributes:
+      label: Which part?
+      options: [Main app, Avatar Sync, Mobile apps, WhatsApp or AI, Windows setup file]
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What did you do, and what happened?
+    validations:
+      required: true
+  - type: input
+    id: tally
+    attributes:
+      label: Tally version, if it is about Tally
+      placeholder: TallyPrime 6.0
+  - type: input
+    id: version
+    attributes:
+      label: Avatar version and Windows version

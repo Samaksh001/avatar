@@ -21,7 +21,7 @@ In regular use:
 - **Dispatch.** The list of bills to send is among the most opened pages.
 - **Replacements.** Pickup staff record the faulty goods they collect from shops, in tagged bundles.
 
-In use and growing:
+In use, and still being rolled out:
 
 - **Orders into Tally.** An order waits for approval, then goes into Tally as an optional sales order.
 - **Salesmen's phones.** Part of the team uses the phone app for shops, dues and visits.
@@ -42,10 +42,11 @@ Built and next in line. We plan to start using these across the business in the 
 |---|---|
 | Avatar Sync on a Tally company holding real books, over 8,000 bills | The number of bills of every type matched Tally, and so did the balance of every shop and supplier |
 | Time to copy those books | 25 minutes the first time, about a minute the next |
-| An approved order in the original, timed on 21 December 2026 | In Tally 96 seconds after approval, exactly once |
+| Three approved orders in the original on 30 December 2026 | Each went into Tally exactly once. The send itself took 4, 7 and 16 seconds |
+| Time from approval to Tally for those three, with the wait included | 94 seconds and 136 seconds. The third waited 19 minutes because the connection had dropped; we fixed how the app recovers from that the same day |
 | Expense ratio in the original, against Tally | Matched to the rupee |
 | October tour sheets of eight salesmen, in the original | Matched to the rupee |
-| Avatar's automatic tests on 30 December 2026 | All passed: 248 app test files, 232 Avatar Sync tests and 31 loyalty tests |
+| Avatar's automatic tests on 30 December 2026 | All passed: 248 app test files, 232 Avatar Sync tests and 31 loyalty test files |
 
 ## What real books taught us
 
