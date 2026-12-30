@@ -12,7 +12,7 @@ So I started with one job: copy the Tally books safely to a place where the whol
 
 ## How my business uses the original
 
-Not every part is used equally. This is the plain picture at the end of December 2026.
+This is the picture at the end of December 2026.
 
 In regular use:
 
@@ -21,15 +21,31 @@ In regular use:
 - **Dispatch.** The list of bills to send is among the most opened pages.
 - **Replacements.** Pickup staff record the faulty goods they collect from shops, in tagged bundles.
 
-In use, on a smaller scale so far:
+In use and growing:
 
 - **Orders into Tally.** An order waits for approval, then goes into Tally as an optional sales order.
-- **Salesmen's phones.** Some of the team use the phone app for shops, dues and visits.
+- **Salesmen's phones.** Part of the team uses the phone app for shops, dues and visits.
 - **Shop app.** It began as a trial with a few shops.
 - **WhatsApp bot.** It answers a small number of real chats. Many people ask for a person, so it learned to give the number of the salesman for that area.
 - **Service.** Customer complaints from our service centres are kept and followed up in it.
 
-Built and ready, with little or no real use yet: electrician loyalty, electrician meets, logins for a supplier's own salesman, and online payments.
+Built and next in line. We plan to start using these across the business in the next month or so:
+
+- Electrician loyalty
+- Electrician meets
+- Logins for a supplier's own salesman
+- Online payments
+
+## Results we measured
+
+| What was checked | Result |
+|---|---|
+| Avatar Sync on a Tally company holding real books, over 8,000 bills | The number of bills of every type matched Tally, and so did the balance of every shop and supplier |
+| Time to copy those books | 25 minutes the first time, about a minute the next |
+| An approved order in the original, timed on 21 December 2026 | In Tally 96 seconds after approval, exactly once |
+| Expense ratio in the original, against Tally | Matched to the rupee |
+| October tour sheets of eight salesmen, in the original | Matched to the rupee |
+| Avatar's automatic tests on 30 December 2026 | All passed: 248 app test files, 232 Avatar Sync tests and 31 loyalty tests |
 
 ## What real books taught us
 

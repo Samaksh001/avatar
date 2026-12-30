@@ -126,7 +126,7 @@ Some customisations come from the business it was first made for. [They are list
 
 ## What has been tested, and what has not
 
-**In the business it was made for:** the original app reads our real Tally books through the day, has put approved orders into Tally and answers on WhatsApp. Some parts are used much more than others, and [the story page](docs/STORY.md) says which.
+**In the business it was made for:** the original app reads our real Tally books through the day, has put approved orders into Tally and answers on WhatsApp. [The story page](docs/STORY.md) says how each part is used, what comes next, and the results we measured.
 
 **In this public version:** private details and keys were taken out, logins were tightened and a new setup file was made, so it was tested again. This table covers only this version.
 
