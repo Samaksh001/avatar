@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
+    <meta name="theme-color" content="#7a4788" />
+    <meta name="application-name" content="Avatar" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Avatar" />
+    <meta name="format-detection" content="telephone=no" />
+    <meta name="description" content="Avatar — mobile sales, business intelligence, field operations, credit, and dispatch." />
+    <link rel="manifest" id="app-manifest" href="/manifest.webmanifest" />
+    <script>
+      // The "Avatar" Android app (Play Store TWA, 13 Dec 2026) is the shop app
+      // (/r) and the shop-or-electrician chooser (/start); both install with
+      // its manifest and red icon. Every staff page keeps the staff one.
+      // /start with a choice already kept on this phone goes straight there,
+      // before any script loads (src/pages/StartPage.tsx keeps it).
+      (function () {
+        var p = location.pathname;
+        if (!/^\/(r|start)(\/|$)/.test(p)) return;
+        if (/^\/start\/?$/.test(p) && !/[?&](switch|pick)=/.test(location.search)) {
+          try {
+            var c = localStorage.getItem('avatar.app.choice');
+            if (c === 'shop') { location.replace('/r'); return; }
+            if (c === 'electrician') { location.replace('https://www.example.com/?from=avatar-app'); return; }
+          } catch (e) { /* private mode: the chooser asks */ }
+        }
+        window.__avatarApp = true;
+        document.getElementById('app-manifest').setAttribute('href', '/manifest-shop.webmanifest');
+        document.querySelector('meta[name="application-name"]').setAttribute('content', 'Avatar');
+        document.querySelector('meta[name="apple-mobile-web-app-title"]').setAttribute('content', 'Avatar');
+      })();
+    </script>
+    <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="icon" id="app-icon" href="/icons/avatar-icon.svg" type="image/svg+xml" />
+    
+    <link rel="apple-touch-icon" id="app-touch-icon" href="/icons/icon-192-any.png" />
+    <script>
+      if (window.__avatarApp) {
+        document.getElementById('app-icon').setAttribute('href', '/icons/shop-icon.svg');
+        document.getElementById('app-touch-icon').setAttribute('href', '/icons/shop-192.png');
+      }
+    </script>
+    <title>Avatar</title>
+    <style>
+      /* Boot splash — plain CSS only, no Tailwind dependency, so it paints
+         the instant HTML parses, before any JS bundle (the desktop chunk
+         alone is 1.7MB+) has downloaded or executed. React's first render
+         replaces #root's children wholesale, so this needs no JS to clear
+         itself — the moment App() mounts, it's gone. */
+      html, body { height: 100%; margin: 0; }
+      body { background: #f5f4f7; }
+      @media (prefers-color-scheme: dark) { body { background: #14121a; } }
+      #boot-splash {
+        height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+        font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+      #boot-splash .boot-mark {
+        width: 52px; height: 52px; border-radius: 14px; background: #7a4788;
+        display: flex; align-items: center; justify-content: center;
+        color: #fff; font-size: 20px; font-weight: 700; letter-spacing: 0.02em;
+      }
+      #boot-splash .boot-title { font-size: 14px; font-weight: 600; color: #1f2330; }
+      @media (prefers-color-scheme: dark) { #boot-splash .boot-title { color: #e6e9f0; } }
+      #boot-splash .boot-spinner {
+        width: 18px; height: 18px; border-radius: 50%;
+        border: 2px solid rgba(122, 71, 136, 0.25); border-top-color: #7a4788;
+        animation: boot-spin 0.7s linear infinite;
+      }
+      @keyframes boot-spin { to { transform: rotate(360deg); } }
+    </style>
+  </head>
+  <body>
+    <div id="root"><div id="boot-splash"><div class="boot-mark">A</div><div class="boot-title">Avatar</div><div class="boot-spinner"></div></div></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

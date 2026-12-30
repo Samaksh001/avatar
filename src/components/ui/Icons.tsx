@@ -1,0 +1,40 @@
+import React from 'react';
+type P = React.SVGProps<SVGSVGElement>;
+const S = (path: React.ReactNode) => (p: P) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" width={18} height={18} {...p}>{path}</svg>
+);
+
+export const IconDashboard = S(<><rect x="3" y="3" width="7" height="9" rx="1.5" /><rect x="14" y="3" width="7" height="5" rx="1.5" /><rect x="14" y="12" width="7" height="9" rx="1.5" /><rect x="3" y="16" width="7" height="5" rx="1.5" /></>);
+export const IconSales = S(<><path d="M3 3v18h18" /><path d="M7 14l3-3 3 3 4-5" /></>);
+export const IconCart = S(<><circle cx="9" cy="20" r="1" /><circle cx="18" cy="20" r="1" /><path d="M2 3h3l2.5 12h11l2-8H6" /></>);
+export const IconReceipt = S(<><path d="M5 3v18l2-1 2 1 2-1 2 1 2-1 2 1V3l-2 1-2-1-2 1-2-1-2 1z" /><path d="M9 8h6M9 12h6" /></>);
+export const IconWallet = S(<><rect x="3" y="6" width="18" height="13" rx="2" /><path d="M16 12h3M3 9h18" /></>);
+export const IconUsers = S(<><circle cx="9" cy="8" r="3" /><path d="M3 20a6 6 0 0 1 12 0" /><path d="M16 5a3 3 0 0 1 0 6M21 20a6 6 0 0 0-4-5.6" /></>);
+export const IconBox = S(<><path d="M21 8l-9-5-9 5 9 5 9-5z" /><path d="M3 8v8l9 5 9-5V8" /><path d="M12 13v8" /></>);
+export const IconBook = S(<><path d="M4 4h13a2 2 0 0 1 2 2v14H6a2 2 0 0 1-2-2z" /><path d="M4 18a2 2 0 0 1 2-2h13" /></>);
+export const IconLayers = S(<><path d="M12 3l9 5-9 5-9-5 9-5z" /><path d="M3 13l9 5 9-5M3 17l9 5 9-5" /></>);
+export const IconScale = S(<><path d="M12 3v18M5 7h14" /><path d="M5 7l-3 6h6zM19 7l-3 6h6z" /><path d="M8 21h8" /></>);
+export const IconTrophy = S(<><path d="M8 21h8M12 17v4M7 4h10v4a5 5 0 0 1-10 0z" /><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3" /></>);
+export const IconClock = S(<><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>);
+export const IconAlert = S(<><path d="M12 3l9 16H3z" /><path d="M12 10v4M12 17h.01" /></>);
+export const IconShield = S(<><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" /><path d="M9 12l2 2 4-4" /></>);
+export const IconSearch = S(<><circle cx="11" cy="11" r="7" /><path d="M21 21l-4-4" /></>);
+export const IconRefresh = S(<><path d="M21 12a9 9 0 1 1-3-6.7L21 8" /><path d="M21 3v5h-5" /></>);
+export const IconDownload = S(<><path d="M12 3v12M7 11l5 4 5-4" /><path d="M5 21h14" /></>);
+export const IconSettings = S(<><circle cx="12" cy="12" r="3" /><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3 1a7 7 0 0 0-2-1.2l-.3-2.5H9.7l-.3 2.5a7 7 0 0 0-2 1.2l-2.3-1-2 3.4 2 1.5A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 2 1.2l.3 2.5h4.6l.3-2.5a7 7 0 0 0 2-1.2l2.3 1 2-3.4-2-1.5c.1-.4.1-.8.1-1.2z" /></>);
+export const IconChevron = S(<path d="M9 6l6 6-6 6" />);
+export const IconClose = S(<><path d="M6 6l12 12M18 6L6 18" /></>);
+export const IconArrow = S(<path d="M5 12h14M13 6l6 6-6 6" />);
+export const IconDB = S(<><ellipse cx="12" cy="5" rx="8" ry="3" /><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5" /><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3" /></>);
+export const IconGrid = S(<><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /><rect x="14" y="14" width="7" height="7" rx="1" /></>);
+export const IconLock = S(<><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></>);
+export const IconMinus = S(<><circle cx="12" cy="12" r="9" /><path d="M8 12h8" /></>);
+export const IconSpark = S(<><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M18 6l-2.5 2.5M8.5 15.5L6 18" /></>);
+export const IconMap = S(<><path d="M12 21s-7-6.5-7-11a7 7 0 1 1 14 0c0 4.5-7 11-7 11z" /><circle cx="12" cy="10" r="2.5" /></>);
+export const IconTag = S(<><path d="M3 11.5V5a2 2 0 0 1 2-2h6.5a2 2 0 0 1 1.4.6l8 8a2 2 0 0 1 0 2.8l-6.6 6.6a2 2 0 0 1-2.8 0l-8-8A2 2 0 0 1 3 11.5z" /><circle cx="7.5" cy="7.5" r="1.5" /></>);
+export const IconHome = S(<><path d="M3 11l9-7 9 7" /><path d="M5 10v10h5v-6h4v6h5V10" /></>);
+export const IconMenu = S(<><circle cx="5" cy="12" r="1.3" /><circle cx="12" cy="12" r="1.3" /><circle cx="19" cy="12" r="1.3" /></>);
+export const IconTask = S(<><rect x="4" y="3" width="16" height="18" rx="2" /><path d="M8 9l2 2 4-4M8 15h8" /></>);
+export const IconChat = S(<><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" /><path d="M8.5 11h.01M12 11h.01M15.5 11h.01" /></>);
+export const IconBoard = S(<><rect x="3" y="4" width="18" height="11" rx="1.5" /><path d="M8 15v5M16 15v5M7 8h10M7 11h6" /></>);
+export const IconBell = S(<><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" /><path d="M13.7 21a2 2 0 0 1-3.4 0" /></>);

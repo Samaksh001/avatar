@@ -1,0 +1,43 @@
+{
+  "name": "avatar-sync",
+  "version": "0.3.0",
+  "description": "Copies Tally books to Avatar, and sends approved orders back",
+  "main": "dist/main/boot.js",
+  "scripts": {
+    "clean": "rimraf dist",
+    "typecheck": "tsc -p tsconfig.main.json --noEmit && tsc -p tsconfig.renderer.json --noEmit",
+    "build": "npm run clean && tsc -p tsconfig.main.json && vite build",
+    "test:sync": "node --test tests/sync-safety.test.cjs tests/long-range-sync-plan.test.cjs tests/sync-architecture.test.cjs tests/data-root-lock.test.cjs tests/data-root-lock-processes.test.cjs tests/tally-tracer.test.cjs tests/sync-stop-and-batch.test.cjs tests/debug-retention-budget.test.cjs tests/voucher-batch-sizer.test.cjs tests/sync-job-status.test.cjs tests/sync-stuck-slot.test.cjs tests/sync-watchdog.test.cjs tests/sync-pass-plan.test.cjs tests/fast-bills.test.cjs tests/company-open-skip.test.cjs tests/fresh-sync-own-database.test.cjs tests/godown-stock.test.cjs tests/keeper.test.cjs tests/office-hours.test.cjs tests/order-between-reads.test.cjs tests/order-waits-its-turn.test.cjs tests/voucher-read-index.test.cjs tests/first-sync.test.cjs tests/tally-guard.test.cjs tests/xml-pieces.test.cjs && npm run test:promotion",
+    "test:promotion": "node scripts/run-electron-node-tests.mjs",
+    "test": "npm run test:sync",
+    "rebuild:native": "electron-rebuild -f -w better-sqlite3",
+    "dev": "npm run build && electron .",
+    "dev:background": "npm run build && electron . --background",
+    "package": "node scripts/build-portable.mjs",
+    "fake-tally": "node tests/fake-tally/server.mjs"
+  },
+  "keywords": [
+    "electron",
+    "tally",
+    "sync",
+    "read-only"
+  ],
+  "author": "",
+  "license": "AGPL-3.0-only",
+  "dependencies": {
+    "axios": "^1.7.9",
+    "better-sqlite3": "^12.10.0",
+    "fast-xml-parser": "^4.5.1",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "@electron/rebuild": "^4.0.4",
+    "@types/better-sqlite3": "^7.6.13",
+    "@types/node": "^22.10.5",
+    "electron": "^33.3.1",
+    "rcedit": "^4.0.1",
+    "rimraf": "^6.0.1",
+    "typescript": "^5.7.2",
+    "vite": "^8.0.16"
+  }
+}

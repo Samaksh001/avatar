@@ -1,0 +1,12 @@
+{
+  "name": "avatar-loyalty",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "QR codes on products: warranty, genuine check, points and rewards. Runs beside Avatar and uses its installed packages.",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node test/run.mjs"
+  },
+  "engines": { "node": ">=20" }
+}

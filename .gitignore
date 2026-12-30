@@ -1,0 +1,48 @@
+# Installed packages and built screens
+node_modules/
+dist/
+dist-staging*/
+*.tsbuildinfo
+
+# Business data, backups and logs: never commit these
+/data/
+test-data-roots/
+backups/
+logs/
+/output/
+/outputs/
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+*.log
+*.tmp
+
+# Keys and settings of one computer
+.env
+.env.*
+!.env.example
+server/settings.json
+server/settings.json.bak-*
+*secrets.json
+*.pem
+*.key
+*.pfx
+*.p12
+
+# Local tools
+.npm-cache/
+.claude/
+tmp/
+work/
+debug/
+release/
+test-results/
+playwright-report/
+.manual-dev-data-root
+*.exe
+
+# Avatar Sync has source folders with these names
+!sync/src/main/logs/
+!sync/src/main/debug/

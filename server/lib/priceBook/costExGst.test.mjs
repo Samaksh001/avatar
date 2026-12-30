@@ -1,0 +1,10 @@
+import { costExGst } from './prices.mjs';
+let pass = 0; const fails = [];
+const eq = (n, got, want) => { const ok = Math.abs(got - want) < 0.01; if (ok) pass++; else fails.push(n); console.log(`  ${ok ? 'PASS' : 'FAIL'} ${n}${ok ? '' : ` got ${got} want ${want}`}`); };
+eq('landing with GST + freight: GST off, freight kept', costExGst({ cost: 100, landing: 123, gst_pct: 18 }), 104.24);
+eq('LED: landing is the purchase price before GST, used as it is', costExGst({ cost: 48.5, landing: 48.5, fixed: 1.08, gst_pct: 18 }), 49.58);
+eq('misread landing far over cost: the purchase price', costExGst({ cost: 20, landing: 49000, gst_pct: 18 }), 20);
+eq('no purchase price: landing less GST', costExGst({ cost: null, landing: 118, gst_pct: 18 }), 100);
+eq('WIRE CLASSIE: the 4% scheme in the landing is taken back out, 0.5% freight kept', costExGst({ cost: 1492, landing: 1839.79, gst_pct: 18, scheme_share: 3.83 }), 1499.43);
+console.log(`\ncostExGst: ${pass} passed, ${fails.length} failed`);
+process.exit(fails.length ? 1 : 0);

@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ece9ef"><link rel="stylesheet" href="/tokens.css"><link rel="stylesheet" href="/styles.css"><link rel="icon" href="/icon.svg">
+<title>Turn it in 3D · %FIRM%</title></head>
+<body class="v3-page">
+<div class="v3">
+  <header class="v3-top"><button type="button" class="v3-back" id="back" aria-label="Back"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="v3-t"><b id="name">Loading…</b><span id="sub"></span></div></header>
+  <div class="v3-stage"><canvas id="c" aria-label="The product in 3D. Drag to turn it, pinch to zoom."></canvas>
+    <div class="v3-busy" id="busy" role="status"><span class="v3-spin" aria-hidden="true"></span><span>Loading the 3D model…</span></div>
+    <p class="v3-hint" id="hint">Drag to turn · pinch to zoom</p></div>
+  <div class="v3-bar">
+    <div class="v3-models" id="models" hidden></div>
+    <div class="v3-ctl">
+      <button type="button" id="light" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg><span>Switch on</span></button>
+      <button type="button" id="spin" class="on" aria-pressed="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4"/></svg><span>Turning</span></button>
+      <button type="button" id="front"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg><span>Front</span></button>
+    </div>
+  </div>
+</div>
+<script type="module" src="/js/view3d.js"></script>
+</body></html>

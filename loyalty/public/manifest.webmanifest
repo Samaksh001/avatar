@@ -1,0 +1,2 @@
+{ "name": "%APP% Loyalty", "short_name": "%FIRM%", "start_url": "/scan", "display": "standalone", "background_color": "#f7f5fb", "theme_color": "#17112b",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }] }

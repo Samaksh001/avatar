@@ -1,0 +1,28 @@
+import React, { useEffect, useState } from 'react';
+import { getToken } from '../../data/repositories/iamRepo';
+import { cloudCsrfHeader } from '../../lib/cloudCsrfHeader';
+
+type Row = Record<string, any>;
+async function api(path: string, init?: RequestInit) {
+  const token = getToken();
+  const response = await fetch(`/api/customer-operations${path}`, { ...init, headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}), ...cloudCsrfHeader() } });
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok || body.ok === false) throw new Error(body.error || 'Request failed');
+  return body;
+}
+const tone = (sentiment = '') => sentiment === 'negative' ? 'bg-red-100 text-red-700' : sentiment === 'concerned' ? 'bg-amber-100 text-amber-800' : sentiment === 'cooperative' ? 'bg-emerald-100 text-emerald-700' : '';
+const toneStyle = (sentiment = ''): React.CSSProperties => (['negative', 'concerned', 'cooperative'].includes(sentiment) ? {} : { background: 'var(--surface-3)', color: 'var(--text-2)' });
+
+export default function VoiceCallReviewPanel({ firm }: { firm: string }) {
+  const [rows, setRows] = useState<Row[]>([]);
+  const [selected, setSelected] = useState<Row | null>(null);
+  const [q, setQ] = useState('');
+  const [error, setError] = useState('');
+  const load = async (search = q) => { if (!firm || firm === '__combined__') return; try { const result = await api(`/voice-calls?firm=${encodeURIComponent(firm)}&q=${encodeURIComponent(search)}`); setRows(result.rows || []); setError(''); } catch (e: any) { setError(e.message); } };
+  useEffect(() => { load(''); }, [firm]);
+  const choose = async (id: number) => { try { const result = await api(`/voice-calls/${id}?firm=${encodeURIComponent(firm)}`); setSelected(result.call); } catch (e: any) { setError(e.message); } };
+  return <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_420px]">
+    <div className="card overflow-auto"><div className="flex flex-wrap items-center gap-2 border-b border-[var(--border)] p-4"><div className="mr-auto"><h2 className="font-semibold">Call review</h2><p className="mt-1 text-xs" style={{ color: 'var(--text-3)' }}>Search customer speech, then inspect transcript, safe analysis and next action.</p></div><input className="input w-56" placeholder="Search transcript" value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && load()} /><button className="btn-outline" onClick={() => load()}>Search</button></div>{error && <div className="m-4 rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>}<table className="w-full text-sm"><thead className="text-left text-xs uppercase tracking-wide" style={{ background: 'var(--surface-inset)', color: 'var(--text-4)' }}><tr><th className="p-3">Customer</th><th className="p-3">Purpose</th><th className="p-3">Review</th><th className="p-3"></th></tr></thead><tbody>{rows.length ? rows.map((row, i) => <tr key={row.id} className="enter row-live border-t border-[var(--border)]" style={{ ['--enter-i' as any]: Math.min(i, 12) }}><td className="p-3 font-medium">{row.retailer_ledger_name || row.customer_name || row.phone}<div className="text-xs" style={{ color: 'var(--text-4)' }}>{row.status} · {row.duration_seconds || 0}s</div></td><td className="p-3">{row.purpose}</td><td className="p-3"><span className={`chip ${tone(row.analysis?.sentiment)}`} style={toneStyle(row.analysis?.sentiment)}>{row.analysis?.sentiment || 'Pending'}</span><div className="mt-1 text-xs" style={{ color: 'var(--text-3)' }}>QA {row.analysis?.qualityScore ?? '—'}</div></td><td className="p-3"><button className="btn-outline text-xs" onClick={() => choose(row.id)}>Open</button></td></tr>) : <tr><td colSpan={4} className="p-8 text-center" style={{ color: 'var(--text-4)' }}>No matching calls.</td></tr>}</tbody></table></div>
+    <div className="card p-4">{selected ? <div className="space-y-4"><div><h2 className="font-semibold">{selected.retailer_ledger_name || selected.phone}</h2><p className="text-xs" style={{ color: 'var(--text-3)' }}>{selected.purpose} · {selected.status} · {selected.duration_seconds || 0}s</p></div><div className="rounded border border-[var(--border)] p-3"><div className="text-xs font-semibold uppercase tracking-wide" style={{ color: 'var(--text-3)' }}>Summary</div><p className="mt-1 text-sm">{selected.analysis?.summary || 'Analysis will appear after the call is completed.'}</p><div className="mt-3 text-xs font-semibold uppercase tracking-wide" style={{ color: 'var(--text-3)' }}>Next best action</div><p className="mt-1 text-sm">{selected.analysis?.nextBestAction || 'No next action yet.'}</p>{selected.analysis?.escalation && <div className="mt-3 rounded bg-red-50 p-2 text-xs text-red-700">Escalate: {selected.analysis.escalation.type} — {selected.analysis.escalation.reason}</div>}</div><div><div className="text-xs font-semibold uppercase tracking-wide" style={{ color: 'var(--text-3)' }}>Transcript</div><div className="mt-2 space-y-2">{(selected.transcript || []).map((line: Row, index: number) => <div key={index} className="rounded p-2 text-sm" style={{ background: line.speaker === 'customer' ? 'var(--warn-bg)' : 'var(--surface-2)' }}><b>{line.speaker === 'customer' ? 'Customer' : 'Avatar'}:</b> {line.text}</div>)}</div></div><div className="text-xs" style={{ color: 'var(--text-3)' }}>Recording: {selected.recording_reference || 'Provider recording not available.'}</div></div> : <div className="flex min-h-64 items-center justify-center text-sm" style={{ color: 'var(--text-4)' }}>Select a call to review its customer context and transcript.</div>}</div>
+  </div>;
+}

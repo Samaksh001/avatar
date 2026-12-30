@@ -1,0 +1,141 @@
+
+@font-face { font-family: 'Inter'; font-weight: 400 700; font-display: swap; src: url('/fonts/inter-latin.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+20B9, U+2190-22FF; }
+@font-face { font-family: 'Inter'; font-weight: 400 700; font-display: swap; src: url('/fonts/inter-latin-ext.woff2') format('woff2'); unicode-range: U+0100-02FF, U+1D00-1EFF, U+20A0-20C0; }
+@font-face { font-family: 'Archivo'; font-weight: 500 800; font-display: swap; src: url('/fonts/archivo-latin.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+20B9; }
+@font-face { font-family: 'Archivo'; font-weight: 500 800; font-display: swap; src: url('/fonts/archivo-latin-ext.woff2') format('woff2'); unicode-range: U+0100-02FF, U+20A0-20C0; }
+
+:root {
+  /* surfaces */
+  --bg: #f3f4f8;
+  --surface: #ffffff;
+  --surface-2: #f8f9fb;
+  --surface-3: #eceef3;
+
+  /* text (--text-4 is for chevrons and locked things only, never for words people must read) */
+  --text: #121318;
+  --text-2: #383a43;
+  --text-3: #686b76;
+  --text-4: #9a9da8;
+
+  /* borders */
+  --border: #e3e5eb;
+  --border-soft: #eceef2;
+  --field: #d5d8e0;
+
+  /* accent */
+  --accent: #7a4788;
+  --accent-text: #653a70;
+  --accent-ink: #4e2c57;
+  --accent-soft: #f4edf6;
+  --accent-soft-2: #ece0f0;
+  --accent-line: #e1cfe6;
+  --accent-deep: #3f2a6b;
+  --on-accent: #ffffff;
+  --band: linear-gradient(150deg, #8f5a9d 0%, #6e3f7d 50%, #3f2a6b 100%);
+  --band-scan: linear-gradient(150deg, #8f5a9d, #6e3f7d 55%, #3f2a6b);
+  --band-glow: radial-gradient(circle, rgba(255, 255, 255, .16), rgba(255, 255, 255, 0) 65%);
+  --band-card: rgba(22, 10, 38, .30);
+  --badge-bar: linear-gradient(90deg, #8f5a9d, #7a4788);
+  --scheme-art: radial-gradient(circle at 60% 50%, #f4edf6 0%, #ece0f0 60%, #e1cfe6 100%);
+
+  /* on the band and on dark stages */
+  --on-band-2: rgba(255, 255, 255, .78);
+  --on-band-fill: rgba(255, 255, 255, .16);
+  --on-band-fill-2: rgba(255, 255, 255, .10);
+  --on-band-line: rgba(255, 255, 255, .14);
+  --on-band-edge: rgba(255, 255, 255, .45);
+
+  /* status */
+  --ok: #148a4f; --ok-bg: #e5f6ec; --ok-line: #bfe5cf;
+  --warn: #a35c00; --warn-bg: #fff3dc; --warn-line: #f3d9a6;
+  --bad: #c42420; --bad-bg: #fdebea; --bad-line: #f5c4c1; --bad-deep: #9e1b18;
+  --dot: #ff5a52;
+
+  /* dark cards */
+  --ink-card: #15161c;
+  --ink-card-2: #c9cbd3;
+  --wallet-card: #3f2a6b;
+
+  /* the monthly top 30 */
+  --gold-bg: #ffe2a8; --gold: #7a4a00;
+  --silver-bg: #e6e8ee; --silver: #383a43;
+  --bronze-bg: #f6d3bc; --bronze: #7a3a12;
+
+  /* camera, result stages and overlays */
+  --cam: #000000;
+  --stage-scan: radial-gradient(120% 70% at 50% 32%, #3a3140, #17121c 55%, #0e0b11);
+  --stage-ok: radial-gradient(70% 55% at 50% 40%, #9b6aaa 0%, #6e3f7d 50%, #3f2a6b 100%);
+  --stage-again: radial-gradient(70% 55% at 50% 42%, #4e4459 0%, #2b2533 55%, #17131c 100%);
+  --stage-fake: radial-gradient(70% 55% at 50% 42%, #5a1a1e 0%, #2a0e11 55%, #140708 100%);
+  --stamp-again: #e9e2f2;
+  --stamp-fake: #ff5a60;
+  --stamp-held: rgba(0, 0, 0, .18);
+  --stamp-again-fill: rgba(255, 255, 255, .06);
+  --stamp-fake-fill: rgba(200, 32, 42, .15);
+  --laser: #e31e24;
+  --laser-line: #f6e7ff;
+  --laser-glow: 0 0 12px 2px rgba(230, 200, 255, .9);
+  --laser-off: #9a9da8;
+  --laser-dead: #3a1a1d;
+  --sweep: #e1cfe6;
+  --scrim: rgba(0, 0, 0, .5);
+  --scrim-soft: rgba(0, 0, 0, .35);
+  --veil: rgba(18, 19, 24, .35);
+  --torch-on: #ffd54a;
+
+  /* dev-only notes (the local OTP box) */
+  --dev-soft: #fff8e0; --dev-line: #e6c35c; --dev-text: #6b5300;
+
+  /* type */
+  --f-display: 'Archivo', 'Noto Sans Devanagari', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --f-body: 'Inter', 'Noto Sans Devanagari', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --f-num: 'Archivo', 'Inter', system-ui, sans-serif;
+  --f-mono: ui-monospace, 'SFMono-Regular', 'Cascadia Mono', Consolas, monospace;
+  --fs-body: 16px;
+  --fs-small: 13.5px;
+  --fs-hi: 14px;
+  --hi-op: .88;
+
+  /* shape */
+  --r-sm: 12px;
+  --r-md: 16px;
+  --r: 20px;
+  --r-xl: 24px;
+  --r-btn: 16px;
+  --r-xs: 8px;
+  --r-pill: 999px;
+
+  /* depth */
+  --sh: 0 1px 2px rgba(18, 19, 24, .04);
+  --sh-lift: 0 18px 30px -22px rgba(63, 42, 107, .55);
+  --sh-raise: 0 10px 26px -18px rgba(18, 19, 24, .3);
+  --sh-pop: 0 18px 40px -12px rgba(18, 19, 24, .35);
+  --sh-btn: 0 14px 24px -14px rgba(63, 42, 107, .9);
+  --sh-scan: 0 0 0 5px #ffffff, 0 10px 18px -8px rgba(63, 42, 107, .8);
+  --sh-seg: 0 1px 3px rgba(18, 19, 24, .14);
+  --sh-sheet: 0 -10px 30px -12px rgba(0, 0, 0, .35);
+  --sh-ring: 0 0 0 4px var(--accent-soft);
+  --sh-btn-edge: none;
+
+  /* sizes (44px is the floor) */
+  --tap: 48px;
+  --tap-min: 44px;
+  --btn-h: 58px;
+  --nav-h: 86px;
+  --tabbar: 0px;
+
+  /* ---- older names, mapped so every page reads the same tokens ---- */
+  --paper: var(--bg); --paper-2: var(--surface-2); --card: var(--surface);
+  --line: var(--border); --line-2: var(--field); --field-line: var(--field); --track: var(--surface-3);
+  --ink: var(--text); --ink-2: var(--text-2); --muted: var(--text-3); --faint: var(--text-3);
+  --acc: var(--accent); --acc-text: var(--accent-text); --acc-soft: var(--accent-soft); --acc-line: var(--accent-line);
+  --acc-deep: var(--accent-deep); --acc-hover: var(--accent-text); --acc-glow: rgba(63, 42, 107, .55);
+  --on-acc: var(--on-accent); --on-acc-2: var(--on-band-2); --on-acc-line: var(--on-band-edge); --on-acc-fill: var(--on-band-fill);
+  --ok-soft: var(--ok-bg);
+  --hold: var(--warn); --hold-soft: var(--warn-bg); --hold-line: var(--warn-line);
+  --money: var(--ok); --money-on-dark: var(--on-accent);
+  --bad-soft: var(--bad-bg); --bad-text: var(--bad);
+  --violet: var(--accent); --violet-2: var(--accent-text); --violet-soft: var(--accent-soft);
+  --wire: var(--warn); --wire-soft: var(--warn-bg); --wire-line: var(--warn-line);
+  --warn-soft: var(--warn-bg);
+}

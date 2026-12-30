@@ -1,0 +1,25 @@
+import fs from 'node:fs';
+import { assertTestEnvironment } from './testEnvironmentGuard.mjs';
+assertTestEnvironment();
+import * as Ops from './customerOperationsStore.mjs';
+import * as Documents from './customerDocuments.mjs';
+
+let failed = 0;
+const check = (label, value) => { if (!value) { failed++; console.error(`FAIL ${label}`); } else console.log(`PASS ${label}`); };
+const firm = 'Test Customer Document Firm';
+Ops.initialize();
+const centre = Ops.createServiceCentre({ firm, ledgerName: 'Document Service Centre', ledgerKey: 'document service centre', author: 'test' });
+const complaint = Ops.createComplaint({ firm, customerName: 'Document Customer', phone: '9444444444', address: 'Test address', city: 'Test City', productName: 'Avatar Document Fan', productCategory: 'Fan', model: 'DOC-1', serialNumber: 'DOC-SERIAL-1', invoiceNumber: 'DOC-INVOICE-1', purchaseDate: '2026-01-01', warrantyStatus: 'Likely In Warranty', issueText: 'Fan is not starting', serviceCentreId: centre.id, suspectedIssue: 'Power or motor', suggestedParts: ['Motor'], troubleshooting: ['Checked power'], author: 'test' });
+const replacement = Ops.createReplacementCase({ firm, complaintId: complaint.id, reason: 'Non-serviceable after assessment', requestedQuantity: 1, author: 'test' });
+const acknowledgement = await Documents.generateOperationalPdf({ firm, kind: 'complaint_acknowledgement', entityId: complaint.id, author: 'test' });
+const jobSheet = await Documents.generateOperationalPdf({ firm, kind: 'service_job_sheet', entityId: complaint.id, author: 'test' });
+const replacementAcknowledgement = await Documents.generateOperationalPdf({ firm, kind: 'replacement_acknowledgement', entityId: replacement.id, author: 'test' });
+check('generates all three operational PDF types', acknowledgement.ok && jobSheet.ok && replacementAcknowledgement.ok);
+for (const item of [acknowledgement, jobSheet, replacementAcknowledgement]) check(`writes valid PDF header for ${item.kind}`, fs.readFileSync(item.filePath).subarray(0, 4).toString() === '%PDF');
+check('returns generated document only inside its firm', Documents.getOperationalDocument({ firm, id: acknowledgement.id })?.filename === acknowledgement.filename && !Documents.getOperationalDocument({ firm: 'Other Firm', id: acknowledgement.id }));
+check('records delivery status without changing document identity', Documents.markOperationalDocument({ firm, id: acknowledgement.id, status: 'sent', providerMessageId: 'provider-test-1' }).ok && Documents.getOperationalDocument({ firm, id: acknowledgement.id })?.status === 'sent');
+const other = await Documents.generateOperationalPdf({ firm: 'Second Test Firm', caseFirm: firm, kind: 'complaint_acknowledgement', entityId: complaint.id, author: 'test' });
+check('a company\'s page prints a case kept in the common list', other.ok && Documents.getOperationalDocument({ firm: 'Second Test Firm', id: other.id })?.filename === other.filename);
+check('without the common list the case of another company is not found', !(await Documents.generateOperationalPdf({ firm: 'Second Test Firm', kind: 'complaint_acknowledgement', entityId: complaint.id, author: 'test' })).ok);
+check('rejects unsupported document type', !(await Documents.generateOperationalPdf({ firm, kind: 'unknown', entityId: complaint.id, author: 'test' })).ok);
+if (failed) process.exit(1);

@@ -1,0 +1,20 @@
+/** Every page the menu can open. Page access for a role may only name one of these. knownPages.test.mjs checks it against the menu in src/app/nav.ts. */
+export const KNOWN_PAGES = new Set([
+  '/', '/account-confirmation', '/advanced-analytics', '/advertisement', '/ai-agent', '/ai-command-centre',
+  '/ai-order-debug', '/ai-settings', '/ai-training', '/attendance', '/audit-logs',
+  '/avatar-sync', '/bulk-formula-editor', '/cash-bank', '/chat', '/company-settings', '/compare',
+  '/credit-control', '/customer-operations', '/data-quality', '/daybook', '/device-management', '/dispatch-shortage',
+  '/dispatch-shortage?tab=shortage', '/distribution-scheme', '/expense-ratio', '/expenses', '/field-force', '/firm-wise',
+  '/formulas', '/geo-distribution', '/gst', '/health', '/inactive-customers', '/inactive-items',
+  '/item-movement', '/ledger', '/ledger-group', '/loyalty', '/market-intelligence', '/meet/calling', '/meet/commission',
+  '/meet/dashboard', '/meet/plan', '/meet/register', '/meet/settings', '/meet/team', '/meet/visits',
+  '/month-wise', '/notifications', '/online-payments', '/order-management', '/outstanding/payable', '/outstanding/receivable',
+  '/owner-send', '/payment', '/payment-inbox', '/payment-reminders', '/price-book', '/pricing',
+  '/priority-queue', '/product-intelligence', '/product-strategy', '/profit-loss', '/promises', '/purchase',
+  '/purchase-plan', '/receipt', '/reconciliation', '/replacement-management', '/replacement-ratio', '/retailer-360',
+  '/retailer-app', '/retailer-prestige', '/sales', '/sales-orders', '/sales-targets', '/salesman-distribution',
+  '/schemes', '/service-centres', '/service-cost', '/settings', '/spares', '/stock',
+  '/stock-category', '/stock-group', '/sync-queue', '/task-machine', '/tasks', '/team',
+  '/top', '/transport-expenses/purchase', '/transport-expenses/sales', '/trial-balance', '/usage-budget', '/voucher-register',
+  '/whatsapp-connect',
+]);

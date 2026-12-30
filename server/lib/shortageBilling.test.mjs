@@ -1,0 +1,56 @@
+import { attachBilling, billedPatch } from './shortageBilling.mjs';
+let pass = 0; const fails = [];
+const check = (n, c, d) => { if (c) { pass += 1; console.log('  PASS', n); } else { fails.push(n); console.log('  FAIL', n, JSON.stringify(d)); } };
+const norm = (s) => String(s || '').toLowerCase().trim();
+const run = (rows, items, extra = {}) => {
+  const vs = new Map(items.map((i) => [i.voucherId, { externalKey: `K${i.voucherId}`, id: i.voucherId }]));
+  const wh = { items, vouchers: [...vs.values()], stockSummary: [{ name: 'Bulb', closingQty: extra.stock ?? 12 }] };
+  return attachBilling(rows, new Map([['S', { wh, old: extra.old, keyOf: extra.keyOf || norm, sellable: (_w, _n, q) => q }]]));
+};
+const row = (o) => ({ firm: 'S', orderNumber: 'K1', orderDate: '20261201', retailer: 'Arora', itemName: 'Bulb', orderedQty: 10, billedQty: 4, shortageQty: 6, recoveryStatus: 'Shortage Pending', ...o });
+const sale = (voucherId, date, qty, o) => ({ voucherId, voucherNo: `B${voucherId}`, date, qty, cls: 'SALES', party: 'Arora', name: 'Bulb', ...o });
+
+let r = run([row()], [sale(1, '20261201', 4)])[0];
+check('only the first bill -> Not billed, 6 left', r.billedState === 'Not billed' && r.leftQty === 6 && r.recoveryStatus === 'Shortage Pending' && !r.laterBills.length, r);
+check('stock now is shown', r.stockNow === 12, r);
+check('an old year book shows no stock of today', run([row()], [], { old: true })[0].stockNow === null);
+check('minus stock reads as 0', run([row()], [], { stock: -3 })[0].stockNow === 0);
+r = run([row()], [sale(1, '20261201', 10)])[0];
+check('same bill completed later -> Billed by Tally', r.billedState === 'Billed' && r.billedBy === 'Tally' && r.laterBills[0].same && r.recoveryStatus === 'Recovered' && r.leftQty === 0, r);
+r = run([row()], [sale(1, '20261201', 4), sale(2, '20261205', 6)])[0];
+check('a later bill covers it -> Billed, with the bill named', r.billedState === 'Billed' && r.laterBills[0].no === 'B2' && r.laterBills[0].qty === 6, r);
+r = run([row()], [sale(1, '20261201', 4), sale(2, '20261205', 2)])[0];
+check('a later bill covers a part -> Part billed, 4 left, still open', r.billedState === 'Part billed' && r.leftQty === 4 && r.recoveryStatus === 'Shortage Pending', r);
+r = run([row()], [sale(9, '20261120', 50), sale(8, '20261201', 50), sale(7, '20261205', 50, { party: 'Bansal' }), sale(6, '20261205', 50, { cls: 'SALES_ORDER' }), sale(5, '20261205', 50, { name: 'Fan' })])[0];
+check('earlier bills, same-day bills, other shops, orders and other items do not count', r.billedState === 'Not billed', r);
+let two = run([row({ orderNumber: 'K2', orderDate: '20261203', shortageQty: 5 }), row()], [sale(1, '20261201', 4), sale(2, '20261203', 4), sale(3, '20261210', 6)]);
+check('one later bill is never counted twice; oldest shortage first', two[1].billedState !== 'Not billed' && two[0].laterBills.concat(two[1].laterBills).filter((b) => b.no === 'B3').reduce((a, b) => a + b.qty, 0) <= 6, two);
+two = run([row({ orderNumber: 'K2', orderDate: '20261203', billedQty: 0, orderedQty: 10, shortageQty: 10 }), row({ shortageQty: 6 })], [sale(1, '20261201', 4), sale(2, '20261203', 10)]);
+check('a bill completed for its own order does not also fill an older shortage', two[0].billedState === 'Billed' && two[1].billedState === 'Not billed', two);
+r = run([row({ billedMark: 'Not billed', billedMarkBy: 'ANU' })], [sale(1, '20261201', 10)])[0];
+check('a person\'s Not billed wins over Tally', r.billedState === 'Not billed' && r.leftQty === 6 && r.billedBy === 'ANU' && r.recoveryStatus === 'Shortage Pending', r);
+r = run([row({ billedMark: 'Billed', billedMarkBy: 'ANU', recoveryStatus: 'Recovered' })], [])[0];
+check('a person\'s Billed stands without a Tally bill', r.billedState === 'Billed' && r.leftQty === 0 && r.billedBy === 'ANU', r);
+check('Lost and Cancelled keep their own words', run([row({ recoveryStatus: 'Lost Permanently' })], [])[0].billedState === 'Lost' && run([row({ recoveryStatus: 'Cancelled By Retailer' })], [])[0].billedState === 'Not needed');
+r = run([row({ orderNumber: 'APP-7', source: 'app' })], [sale(1, '20261202', 4)])[0];
+check('app order: the bill for the pieces sent is not the missing pieces', r.billedState === 'Not billed', r);
+r = run([row({ orderNumber: 'APP-7', source: 'app' })], [sale(1, '20261202', 4), sale(2, '20261208', 6)])[0];
+check('app order: the next bill is', r.billedState === 'Billed', r);
+r = run([row({ retailer: 'Arora Old Name' })], [sale(1, '20261201', 4), sale(2, '20261205', 6)], { keyOf: (n) => (/arora/i.test(n) ? 'arora' : norm(n)) })[0];
+check('a renamed shop is still the same shop', r.billedState === 'Billed', r);
+r = run([row()], [sale(1, '20261201', 10, { party: 'Arora New Shop' })])[0];
+check('a bill moved to another shop name in Tally and completed is still Billed', r.billedState === 'Billed' && r.laterBills[0].same, r);
+check('a firm whose book is not loaded is left alone', attachBilling([row({ firm: 'X' })], new Map())[0].billedState === 'Not billed');
+
+const line = { shortageQty: 6, shortageValue: 900 };
+let p = billedPatch({ billed_state: 'Billed', billed_bill_no: ' BEL/9 ' }, line, null);
+check('Billed saves Recovered with qty, value and bill no.', p.recovery_status === 'Recovered' && p.recovered_qty === 6 && p.recovered_value === 900 && p.billed_bill_no === 'BEL/9', p);
+p = billedPatch({ billed_state: 'Not billed', billed_bill_no: 'x' }, line, 'Recovered');
+check('Not billed opens a closed line again and clears the figures', p.recovery_status === 'Shortage Pending' && p.recovered_qty === 0 && p.recovered_value === 0 && p.billed_bill_no === null, p);
+check('Not billed keeps a follow-up as it is', !('recovery_status' in billedPatch({ billed_state: 'Not billed' }, line, 'Follow-up Required')));
+check('Lost and Not needed save their statuses', billedPatch({ billed_state: 'Lost' }, line, null).lost_value === 900 && billedPatch({ billed_state: 'Not needed' }, line, null).recovery_status === 'Cancelled By Retailer');
+check('changing the older status clears an earlier mark; a note alone does not', billedPatch({ recovery_status: 'Lost Permanently' }, line, 'Recovered').billed_state === null && !('billed_state' in billedPatch({ note: 'a' }, line, 'Recovered')));
+let refused = 0; try { billedPatch({ billed_state: 'Maybe' }, line, null); } catch (e) { refused = e.status; }
+check('any other word is refused', refused === 400);
+console.log(`\nshortageBilling: ${pass} passed, ${fails.length} failed`);
+process.exit(fails.length ? 1 : 0);

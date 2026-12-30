@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#2748e8" />
+<title>Offline — Avatar Sales OS</title>
+<style>
+  /* Deliberately self-contained: no Google Fonts CDN, no external assets — this
+     page's entire job is to still render when the network is unreachable. */
+  :root { color-scheme: light dark; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    display: flex; align-items: center; justify-content: center;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: #f4f6fb; color: #1f2330; padding: 24px;
+  }
+  @media (prefers-color-scheme: dark) {
+    body { background: #0f111a; color: #e6e9f0; }
+    .card { background: #171a26 !important; border-color: #262a3a !important; }
+    .muted { color: #8590a8 !important; }
+  }
+  .card {
+    max-width: 380px; width: 100%; text-align: center;
+    background: #fff; border: 1px solid #e6e9f0; border-radius: 20px;
+    padding: 32px 24px; box-shadow: 0 1px 2px rgba(16,24,40,.04), 0 1px 3px rgba(16,24,40,.06);
+  }
+  .badge {
+    width: 56px; height: 56px; border-radius: 16px; margin: 0 auto 16px;
+    background: #2748e8; display: flex; align-items: center; justify-content: center;
+  }
+  h1 { font-size: 18px; font-weight: 700; margin: 0 0 6px; }
+  p { font-size: 14px; line-height: 1.5; margin: 0 0 20px; }
+  .muted { color: #66708b; }
+  button {
+    width: 100%; min-height: 44px; border: none; border-radius: 12px;
+    background: #2748e8; color: #fff; font-size: 15px; font-weight: 700;
+    cursor: pointer;
+  }
+  button:active { background: #1f37d4; }
+  .status { margin-top: 14px; font-size: 12px; }
+  .status.online { color: #059669; }
+  .status.offline { color: #d97706; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="badge">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M1 9a17 17 0 0 1 22 0M5 13a11 11 0 0 1 14 0M9 17a5 5 0 0 1 6 0M12 21h.01" />
+        <line x1="1" y1="1" x2="23" y2="23" />
+      </svg>
+    </div>
+    <h1>You're offline</h1>
+    <p class="muted">This page hasn't been saved for offline use yet. Reconnect and try again — anything you've already opened (Home, Reports, Retailer 360, your drafts) still works from where you left off.</p>
+    <button onclick="location.reload()">Retry</button>
+    <div id="status" class="status offline">● Waiting for connection…</div>
+  </div>
+  <script>
+    function paint() {
+      var el = document.getElementById('status');
+      if (navigator.onLine) { el.textContent = '● Back online — tap Retry'; el.className = 'status online'; }
+      else { el.textContent = '● Waiting for connection…'; el.className = 'status offline'; }
+    }
+    window.addEventListener('online', paint);
+    window.addEventListener('offline', paint);
+    paint();
+  </script>
+</body>
+</html>

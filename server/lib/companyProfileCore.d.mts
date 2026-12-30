@@ -1,0 +1,50 @@
+export interface CompanyProfile {
+  app: { name: string; tagline: string; accent: string; logo: string };
+  company: { legalName: string; address: string; phone: string; whatsapp: string; email: string; website: string; state: string; trade: string };
+  brand: { mode: 'match' | 'all' | 'none'; name: string; words: string[]; groups: string[]; otherWords: string[]; shopsSeeOnlyOwn: boolean };
+  firms: Record<string, { short: string; order: number; hidden: boolean }>;
+  voucherClasses: Record<string, string>;
+  tallyOrder: { voucherType: string; salesLedger: string; godown: string; narration: string };
+  money: { creditDays: number; inactiveDays: number; minBillValue: number };
+  service: { visitEveryDays: number; safetyDays: number; slaHours: number; lateDays: number; feeTown: number; feeOutside: number };
+  field: { mapLat: number | null; mapLng: number | null; mapZoom: number | null; visitRadiusMetres: number; townShorts: Record<string, string> };
+  modulesOff: string[];
+  words: Record<string, string>;
+  roleNames: Record<string, string>;
+}
+export interface FirmRow { key: string; name: string; short: string; order: number; hidden: boolean; testOnly: boolean }
+export const DEFAULT_PROFILE: CompanyProfile;
+export const WORD_KEYS: string[];
+export const ROLE_KEYS: string[];
+export const VOUCHER_CLASSES: string[];
+export const ALWAYS_ON: string[];
+export function cleanProfile(input: unknown, base?: CompanyProfile): { ok: boolean; profile?: CompanyProfile; error?: string; errors?: string[] };
+export function profile(): CompanyProfile;
+export function profileVersion(): number;
+export function useProfile(p: unknown): { ok: boolean; error?: string };
+export function resetProfile(): void;
+export function firmTag(name?: string | null): string;
+export function setFirmNames(names: string[]): void;
+export function firmShort(nameOrTag?: string | null, p?: CompanyProfile): string;
+export function sameShortNames(p: CompanyProfile): boolean;
+export function setBookNames(names: string[]): void;
+export function addBookNames(names: string[]): void;
+export function bookNamesWithWord(names: unknown[]): string[];
+export function firmList(names?: string[]): FirmRow[];
+export function firmKeys(names?: string[]): string[];
+export function firmChoice(value?: string | null): string;
+export function isOwnBrandGroup(group?: string | null): boolean;
+export function mentionsOwnBrand(value?: string | null): boolean;
+export function mentionsOtherBrand(value?: string | null): boolean;
+export function hasOwnBrand(): boolean;
+export function ownBrandName(): string;
+export function sellsElectrical(p?: CompanyProfile): boolean;
+export function wordText(label?: string | null, p?: CompanyProfile): string;
+export function labelText(s: string, p?: CompanyProfile): string;
+export function roleText(role?: string | null, p?: CompanyProfile): string;
+export function pageOff(path?: string | null, p?: CompanyProfile): boolean;
+/** Puts this company's app, firm and brand names into a fixed text that says "Avatar". For showing and sending only. */
+export function brandText<T>(value: T, p?: CompanyProfile): T;
+export function publicProfile(p?: CompanyProfile): { app: CompanyProfile['app']; company: CompanyProfile['company']; brand: { mode: 'match' | 'all' | 'none'; name: string }; words: Record<string, string> };
+export function voucherClassFor(typeName?: string | null): string;
+export function withoutBookYear(name: string | null | undefined): string;

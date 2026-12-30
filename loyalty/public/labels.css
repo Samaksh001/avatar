@@ -1,0 +1,70 @@
+/* Label studio: controls on the left, the real sheet on a drafting table on the right. */
+body.studio { background: var(--paper); min-height: 100vh; }
+.studio-bar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 18px; padding: 12px 20px; background: var(--ink); color: var(--on-acc); }
+.studio-bar .logo { filter: brightness(0) invert(1); }
+.studio-bar .brand { color: var(--on-acc); text-decoration: none; display: flex; align-items: center; gap: 10px; font: 800 15px/1 var(--f-display); letter-spacing: .14em; }
+.studio-bar .brand small { font: 500 12px var(--f-body); letter-spacing: 0; color: var(--on-acc-2); }
+.studio-title { display: flex; flex-direction: column; min-width: 0; flex: 1; border-left: 1px solid var(--on-acc-fill); padding-left: 18px; }
+.studio-title b { font: 700 15px/1.25 var(--f-display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.studio-title span { font-size: 12px; color: var(--on-acc-2); }
+.studio-back { color: var(--on-acc); font-size: 13px; text-decoration: none; white-space: nowrap; }
+.studio-back:hover { text-decoration: underline; }
+
+.studio-grid { display: grid; grid-template-columns: 340px 1fr; min-height: calc(100vh - 58px); }
+.panel { background: var(--card); border-right: 1px solid var(--line); padding: 8px 20px 28px; overflow-y: auto; max-height: calc(100vh - 58px); position: sticky; top: 58px; }
+.panel section { padding: 16px 0; border-bottom: 1px solid var(--line); }
+.panel h3 { margin: 0 0 8px; font: 700 12px/1 var(--f-body); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.panel select, .panel input[type=number] { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; font: 500 14px var(--f-body); background: var(--card); color: var(--text); }
+.panel select:focus, .panel input:focus { outline: 2px solid var(--violet-2); outline-offset: 1px; border-color: transparent; }
+.hint { margin: 8px 0 0; font-size: 12.5px; line-height: 1.45; color: var(--muted); }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pair label, .fine-grid label { display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; color: var(--muted); }
+
+/* The start picker is a tiny copy of the sheet. */
+.start-grid { display: grid; gap: 3px; padding: 8px; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; max-width: 220px; }
+.start-grid button { border: 1px dashed var(--acc-line); background: var(--card); border-radius: 3px; padding: 0; min-height: 10px; cursor: pointer; transition: background .12s; }
+.start-grid button:hover { background: var(--violet-soft); border-style: solid; border-color: var(--violet-2); }
+.start-grid button.used { background: repeating-linear-gradient(135deg, var(--acc-soft) 0 3px, var(--paper-2) 3px 6px); border-style: solid; border-color: var(--acc-line); }
+.start-grid button.start { background: var(--wire); border: 1px solid var(--hold); box-shadow: 0 0 0 2px var(--hold-line); }
+.start-grid button:focus-visible { outline: 2px solid var(--violet); outline-offset: 1px; }
+
+.switch { display: flex; align-items: center; gap: 10px; padding: 6px 0; font-size: 14px; cursor: pointer; }
+.switch input { width: 18px; height: 18px; accent-color: var(--violet); }
+.nudge { margin-top: 12px; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px 12px; }
+.nudge > span { font-size: 13px; color: var(--text); font-weight: 600; }
+.nudge .pad { grid-column: 1 / -1; display: grid; grid-template-columns: 40px 96px 40px; grid-template-rows: 34px 34px 34px; justify-content: center; align-items: center; justify-items: center; }
+.nudge .pad button { width: 36px; height: 32px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--violet); cursor: pointer; font-size: 12px; }
+.nudge .pad button:hover { background: var(--violet-soft); }
+.nudge .pad [data-n="dy:-0.5"], .nudge .pad [data-n="dy:0.5"] { grid-column: 2; }
+.nudge output { font: 600 12.5px var(--f-body); color: var(--muted); font-variant-numeric: tabular-nums; }
+.linkish { grid-row: 1; grid-column: 2; background: none; border: 0; color: var(--violet); font-size: 12.5px; cursor: pointer; padding: 0; }
+.fine { padding: 14px 0; border-bottom: 1px solid var(--line); }
+.fine summary { cursor: pointer; font: 700 12px var(--f-body); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.fine-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+.panel .err { margin-top: 14px; }
+
+/* The stage: a drafting table with the sheet on it, at its real proportions. */
+.stage { padding: 20px 28px 32px; background:
+  linear-gradient(var(--line) 1px, transparent 1px) 0 0 / 10mm 10mm,
+  linear-gradient(90deg, var(--line) 1px, transparent 1px) 0 0 / 10mm 10mm, var(--paper); }
+.stage-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+.pager { display: flex; align-items: center; gap: 10px; font: 600 14px var(--f-body); font-variant-numeric: tabular-nums; }
+.pager button { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); font-size: 18px; line-height: 1; cursor: pointer; color: var(--ink); }
+.pager button:disabled { opacity: .35; cursor: default; }
+.outputs { display: flex; gap: 8px; flex-wrap: wrap; }
+.outputs .btn { width: auto; padding: 10px 16px; text-decoration: none; }
+.paper-wrap { display: flex; justify-content: center; }
+.paper { width: min(100%, 640px); background: var(--card); box-shadow: 0 1px 0 var(--line-2), var(--sh-pop); transition: opacity .15s; }
+.paper.roll { width: min(100%, 420px); border-radius: 4px; }
+.paper svg { display: block; width: 100%; height: auto; }
+.paper.stale { opacity: .45; }
+.print-tip { max-width: 640px; margin: 18px auto 0; font-size: 13px; color: var(--muted); line-height: 1.5; text-align: center; }
+.print-tip b { color: var(--text); }
+
+@media (max-width: 900px) {
+  .studio-grid { grid-template-columns: 1fr; }
+  .panel { position: static; max-height: none; border-right: 0; border-bottom: 1px solid var(--line); }
+  .stage { padding: 16px; }
+  .studio-back { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .paper, .start-grid button { transition: none; } }

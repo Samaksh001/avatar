@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f3f4f8"><link rel="stylesheet" href="/tokens.css"><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/labels.css"><link rel="icon" href="/icon.svg">
+<title>Print labels · %APP% Loyalty</title></head>
+<body class="studio">
+<header class="studio-bar">
+  <a class="brand" href="/admin#codes"><img class="logo" src="/looks/logo.svg" alt="%APP%"> <small>Labels</small></a>
+  <div class="studio-title" id="title">Loading…</div>
+  <a class="studio-back" href="/admin#codes">Back to codes</a>
+</header>
+<div class="studio-grid">
+  <aside class="panel" id="panel">
+    <div class="err" id="err" role="alert" hidden></div>
+    <section>
+      <h3>Label sheet</h3>
+      <select id="preset" aria-label="Label sheet"></select>
+      <p class="hint" id="presetHint"></p>
+    </section>
+    <section>
+      <h3>Start on a used sheet</h3>
+      <p class="hint">Tap the first empty label. Labels before it stay blank.</p>
+      <div id="startGrid" class="start-grid" role="grid" aria-label="Start position"></div>
+      <p class="hint" id="startText"></p>
+    </section>
+    <section>
+      <h3>Which codes</h3>
+      <div class="pair"><label>From <input id="from" type="number" min="1" inputmode="numeric"></label><label>To <input id="to" type="number" min="1" inputmode="numeric"></label></div>
+      <p class="hint" id="rangeText"></p>
+    </section>
+    <section>
+      <h3>Check the alignment first</h3>
+      <label class="switch"><input type="checkbox" id="test"><span>Test print: boxes only</span></label>
+      <label class="switch"><input type="checkbox" id="guides"><span>Show label outlines</span></label>
+      <p class="hint">Print a test on plain paper, hold it behind a label sheet against the light, then nudge below if it is off.</p>
+      <div class="nudge">
+        <span>Move everything</span>
+        <div class="pad">
+          <button data-n="dy:-0.5" aria-label="Up">▲</button>
+          <button data-n="dx:-0.5" aria-label="Left">◀</button><output id="nudgeOut">0, 0 mm</output><button data-n="dx:0.5" aria-label="Right">▶</button>
+          <button data-n="dy:0.5" aria-label="Down">▼</button>
+        </div>
+        <button class="linkish" id="nudgeReset">Reset</button>
+      </div>
+      <p class="hint" id="calState" aria-live="polite">The sheet, nudge and sizes are saved for every label file, also the PDF buttons on the admin pages.</p>
+    </section>
+    <details class="fine">
+      <summary>Exact sizes (mm)</summary>
+      <div class="fine-grid" id="fine"></div>
+      <p class="hint">Change these only for a different label make. The sheet is checked before every file.</p>
+    </details>
+  </aside>
+  <main class="stage">
+    <div class="stage-top">
+      <div class="pager"><button id="prev" aria-label="Previous page">‹</button><span id="pageText">Page 1</span><button id="next" aria-label="Next page">›</button></div>
+      <div class="outputs">
+        <a class="btn" id="dlPdf">Download PDF</a>
+        <a class="btn ghost" id="dlPrint" target="_blank">Print now</a>
+        <a class="btn ghost" id="dlDocx">Word</a>
+        <a class="btn ghost" id="dlSvg">CorelDRAW</a>
+      </div>
+    </div>
+    <div class="paper-wrap"><div class="paper" id="paper"></div></div>
+    <p class="print-tip"><b>Print at Actual size / 100%.</b> Turn off “Fit to page” and any shrink. Scan a few labels from the corners and the middle before printing the whole batch.</p>
+  </main>
+</div>
+<script type="module" src="/js/labels.js"></script>
+</body></html>

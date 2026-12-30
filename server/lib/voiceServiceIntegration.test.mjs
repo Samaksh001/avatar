@@ -1,0 +1,21 @@
+import { assertTestEnvironment } from './testEnvironmentGuard.mjs';
+assertTestEnvironment();
+import './metaDb.mjs';
+import * as Voice from './voiceCallEngine.mjs';
+import * as CustomerOps from './customerOperationsStore.mjs';
+
+let failed = 0;
+const check = (label, value) => { if (!value) { failed++; console.error(`FAIL ${label}`); } else console.log(`PASS ${label}`); };
+const firm = 'Test Voice Service Firm';
+const started = await Voice.start({ firm, phone: '9222222222', retailerLedgerName: 'Voice Test Retailer', customerName: 'Voice Test Customer', purpose: 'Inbound service support', direction: 'inbound', script: 'Ask for product, serial and exact symptoms.', author: 'test' });
+check('starts a simulated inbound support call', started.ok && started.id);
+check('records assistant speech', (await Voice.speak({ firm, id: started.id, text: 'Please describe the product issue.', author: 'test' })).ok);
+check('records customer speech', (await Voice.captureSpeech({ firm, id: started.id, text: 'My Avatar fan is not starting and I need a replacement.', author: 'test' })).ok);
+const finished = await Voice.finish({ firm, id: started.id, outcome: { complaint: { productName: 'Avatar Test Fan', serialNumber: 'VOICE-SERIAL-001', issueText: 'Fan is not starting', priority: 'Urgent' }, replacement: { reason: 'Customer requested replacement after service intake', invoiceNumber: 'VOICE-INVOICE-001', warrantyStatus: 'Needs Verification' } }, author: 'test' });
+check('creates a complaint from the completed voice call', finished.ok && finished.complaintId && finished.complaintReference);
+check('creates a linked replacement from the voice call', finished.replacementId && finished.replacementReference);
+check('persists voice-created complaint source', CustomerOps.listComplaints(firm).rows.some((row) => row.id === finished.complaintId && row.source_channel === 'voice'));
+check('persists linked replacement case', CustomerOps.listReplacementCases(firm).rows.some((row) => row.id === finished.replacementId && row.complaint_id === finished.complaintId));
+const detail = Voice.get({ firm, id: started.id });
+check('keeps transcript and customer-operation events on one call', detail.transcript.length === 2 && detail.events.some((event) => event.event_type === 'complaint_created') && detail.events.some((event) => event.event_type === 'replacement_created'));
+if (failed) process.exit(1);

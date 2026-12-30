@@ -1,0 +1,339 @@
+@font-face { font-family: 'Big Shoulders'; font-weight: 700; font-display: swap; src: url('/fonts/big-shoulders-700.woff') format('woff'); }
+@font-face { font-family: 'Big Shoulders'; font-weight: 900; font-display: swap; src: url('/fonts/big-shoulders-900.woff') format('woff'); }
+
+:root { --red: #E31E24; --f-big: 'Big Shoulders', 'Archivo', 'Inter', sans-serif; }
+.logo { display: block; height: 30px; width: auto; }
+.logo-w { display: none; }
+.brand .lbl { font: 600 13px var(--f-body); letter-spacing: 0; color: var(--muted); }
+
+/* the look switch in the top bar */
+.lookpick { position: relative; }
+.lookpick > button { appearance: none; border: 1.5px solid var(--line-2); background: transparent; color: var(--muted); width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; }
+.lookpick > button .ic { width: 18px; height: 18px; }
+.lookpick menu { position: absolute; right: 0; top: 44px; z-index: 60; margin: 0; padding: 6px; list-style: none; background: var(--card); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 18px 40px -12px rgba(0,0,0,.35); width: 230px; }
+.lookpick menu button { display: flex; gap: 10px; align-items: center; width: 100%; appearance: none; border: 0; background: transparent; padding: 9px 10px; border-radius: 10px; color: var(--text); font: 600 14px var(--f-body); cursor: pointer; text-align: left; }
+.lookpick menu button:hover, .lookpick menu button.on { background: var(--paper); }
+.lookpick menu i { width: 26px; height: 26px; border-radius: 8px; flex: none; box-shadow: inset 0 0 0 1px rgba(0,0,0,.12); }
+.lookpick menu small { display: block; font-weight: 500; color: var(--muted); font-size: 12px; }
+.sw-showroom { background: linear-gradient(135deg, #0b0b0d 55%, #E31E24 56%); }
+.sw-poster { background: linear-gradient(180deg, #123a8f 0 55%, #eef1f5 56%); }
+.sw-passbook { background: linear-gradient(180deg, #6a35c9 0 55%, #f4f5f7 56%); }
+
+/* ---------- the verdict hero, three ways (built by heroHTML in app.js) ---------- */
+.lh { max-width: 520px; margin: 0 auto; position: relative; }
+.lh .k-chip { display: inline-flex; align-items: center; gap: 8px; font: 700 12px var(--f-body); letter-spacing: .14em; text-transform: uppercase; }
+.lh .k-chip i { width: 8px; height: 8px; border-radius: 50%; background: currentColor; box-shadow: 0 0 10px currentColor; }
+.lh .art { display: grid; place-items: center; }
+.lh .letter { font: 900 120px/1 var(--f-big); opacity: .18; }
+.wait-pulse { animation: wp 1.2s ease-in-out infinite alternate; }
+@keyframes wp { from { opacity: .35; } to { opacity: 1; } }
+
+html[data-look="showroom"] {
+  --ink: #ffffff; --ink-2: #e9e9ee; --text: #f2f2f5; --muted: #a3a3ad; --faint: #6f6f79;
+  --paper: #0b0b0d; --card: #141418; --line: #26262c; --line-2: #34343c;
+  --violet: #E31E24; --violet-2: #ff4d52; --violet-soft: rgba(227,30,36,.14);
+  --wire: #f0a04b; --wire-soft: rgba(240,160,75,.1); --wire-line: rgba(240,160,75,.3);
+  --ok: #b48cff; --ok-soft: rgba(180,140,255,.14); --bad: #ff5a52; --bad-soft: rgba(255,90,82,.12); --warn: #f0a04b; --warn-soft: rgba(240,160,75,.12);
+  --sh: none; --f-display: var(--f-body); color-scheme: dark;
+}
+html[data-look="showroom"] .logo-r { display: none; } html[data-look="showroom"] .logo-w { display: block; }
+html[data-look="showroom"] h1 { font-family: var(--f-big); font-weight: 900; text-transform: uppercase; letter-spacing: .005em; line-height: .95; }
+html[data-look="showroom"] h2, html[data-look="showroom"] h3 { font-family: var(--f-body); letter-spacing: -.01em; }
+html[data-look="showroom"] .money, html[data-look="showroom"] .stat .n, html[data-look="showroom"] .kpi > b, html[data-look="showroom"] .trust b { font-family: var(--f-big); font-weight: 900; letter-spacing: 0; }
+html[data-look="showroom"] .money { font-size: 64px; }
+html[data-look="showroom"] .plus { color: var(--red); }
+html[data-look="showroom"] .btn { border-radius: 4px; background: var(--red); box-shadow: none; font-weight: 800; }
+html[data-look="showroom"] .btn:hover { background: #c4161c; }
+html[data-look="showroom"] .btn.ghost, html[data-look="showroom"] .btn.light { background: transparent; color: #fff; border: 1px solid var(--line-2); }
+html[data-look="showroom"] .btn.dark { background: #fff; color: #0b0b0d; } html[data-look="showroom"] .btn.wire { background: transparent; color: var(--wire); border: 1px solid var(--wire-line); }
+html[data-look="showroom"] .card, html[data-look="showroom"] .role, html[data-look="showroom"] .stat, html[data-look="showroom"] .finding, html[data-look="showroom"] .kpis, html[data-look="showroom"] .trust div, html[data-look="showroom"] .ov-wait a { background: var(--card); border-color: var(--line); border-radius: 6px; }
+html[data-look="showroom"] .card.tint, html[data-look="showroom"] .card.wire { background: transparent; }
+html[data-look="showroom"] input, html[data-look="showroom"] select, html[data-look="showroom"] textarea, html[data-look="showroom"] .choices button { background: #101013; color: #fff; border-color: var(--line-2); border-radius: 4px; }
+html[data-look="showroom"] .choices button.on { background: var(--red); border-color: var(--red); }
+html[data-look="showroom"] .thumb { background: radial-gradient(closest-side, rgba(255,244,224,.22), transparent); border-color: var(--line); }
+html[data-look="showroom"] .thumb img { mix-blend-mode: normal; filter: drop-shadow(0 8px 8px rgba(0,0,0,.6)); }
+html[data-look="showroom"] .tabs { background: #141418; } html[data-look="showroom"] .tabs button.on { background: var(--red); color: #fff; }
+html[data-look="showroom"] .tabbar { background: rgba(11,11,13,.94); border-color: var(--line); }
+html[data-look="showroom"] .tabbar a.scan .ring { background: var(--red); box-shadow: 0 0 22px rgba(227,30,36,.55), 0 0 0 5px #0b0b0d; }
+html[data-look="showroom"] .scan-tile { background: #141418; border: 1px solid var(--line); border-radius: 6px; }
+html[data-look="showroom"] .scan-tile .qrbox::after, html[data-look="showroom"] .viewfinder .beam { background: var(--red); box-shadow: 0 0 14px var(--red); }
+html[data-look="showroom"] .home-top h1 { font-size: 54px; } html[data-look="showroom"] .home-top h1 em { color: var(--red); }
+html[data-look="showroom"] table.t, html[data-look="showroom"] .dots, html[data-look="showroom"] .side { background: var(--card); border-color: var(--line); }
+html[data-look="showroom"] table.t th { background: #101013; } html[data-look="showroom"] table.t tbody tr:hover td { background: #1a1a1f; }
+html[data-look="showroom"] .side button.on { background: rgba(227,30,36,.14); color: #fff; } html[data-look="showroom"] .side button:hover { background: #1a1a1f; }
+html[data-look="showroom"] .dev { background: #1e1a0c; color: #e9cf7a; border-color: #5a4b16; }
+html[data-look="showroom"] .toast { background: #fff; color: #0b0b0d; }
+.lh-showroom { padding: 0 0 8px; overflow: hidden; }
+.lh-showroom .stage { height: 300px; position: relative; display: grid; place-items: center; overflow: hidden; }
+.lh-showroom .stage::before { content: ''; position: absolute; left: 50%; top: -80px; width: 420px; height: 470px; transform: translateX(-50%); background: radial-gradient(closest-side, rgba(255,244,224,.34), rgba(255,244,224,.06) 60%, transparent 75%); clip-path: polygon(38% 0, 62% 0, 100% 100%, 0 100%); }
+.lh-showroom .stage::after { content: ''; position: absolute; left: 0; right: 0; bottom: 34px; height: 60px; background: radial-gradient(50% 100% at 50% 100%, rgba(255,255,255,.14), transparent 70%); }
+.lh-showroom .stage img { position: relative; z-index: 1; max-width: 72%; max-height: 230px; object-fit: contain; filter: drop-shadow(0 26px 22px rgba(0,0,0,.7)); margin-top: 18px; animation: rise .6s cubic-bezier(.2,.9,.3,1) both; }
+.lh-showroom .line { position: absolute; left: 22px; right: 22px; bottom: 22px; height: 2px; background: var(--red); box-shadow: 0 0 14px var(--red), 0 0 2px #fff; z-index: 2; }
+.lh-showroom .line::before, .lh-showroom .line::after { content: ''; position: absolute; top: -6px; width: 14px; height: 14px; border-radius: 50%; background: var(--red); box-shadow: 0 0 16px var(--red); }
+.lh-showroom .line::before { left: -6px; } .lh-showroom .line::after { right: -6px; }
+.lh-showroom .v { padding: 4px 20px 0; }
+.lh-showroom .v h1 { font-size: 52px; margin: 8px 0 6px; overflow-wrap: anywhere; }
+.lh-showroom .v .sub { color: var(--muted); font-size: 15px; }
+.lh-showroom.ok .k-chip { color: var(--ok); } .lh-showroom.bad .k-chip { color: var(--bad); } .lh-showroom.wait .k-chip { color: var(--wire); }
+.lh-showroom.bad .line { background: var(--bad); box-shadow: 0 0 14px var(--bad); }
+@keyframes rise { from { transform: translateY(18px); opacity: 0; } }
+
+/* =============== 2. POSTER: the product's own poster is the screen =============== */
+html[data-look="poster"] {
+  --ink: #0c1b3a; --ink-2: #1c2b4d; --text: #0c1b3a; --muted: #5b6577; --faint: #8b93a3;
+  --paper: #eef1f5; --card: #ffffff; --line: #e1e6ee; --line-2: #cdd4df;
+  --violet: #123a8f; --violet-2: #2a56b8; --violet-soft: #e6ecf8;
+  --wire: #b8620f; --wire-soft: #fdf1e3; --wire-line: #f1d4b0;
+  --ok: #6a35c9; --ok-soft: #efe8fb;
+  --r: 18px; --sh: 0 10px 26px -18px rgba(12,27,58,.4);
+}
+html[data-look="poster"] h1 { letter-spacing: -.03em; }
+html[data-look="poster"] .btn { background: var(--ink); border-radius: 14px; box-shadow: none; } html[data-look="poster"] .btn:hover { background: #050d1f; }
+html[data-look="poster"] .btn.ghost { background: #fff; color: var(--ink); }
+html[data-look="poster"] .btn.wire { background: var(--violet); }
+html[data-look="poster"] .card { border: 0; }
+html[data-look="poster"] .card.tint, html[data-look="poster"] .card.wire { background: var(--violet-soft); }
+html[data-look="poster"] .chip { background: var(--violet-soft); color: var(--violet); }
+html[data-look="poster"] .scan-tile { background: var(--violet); }
+html[data-look="poster"] .tabbar a.scan .ring { background: var(--ink); box-shadow: 0 8px 18px -6px rgba(12,27,58,.6), 0 0 0 5px #fff; }
+html[data-look="poster"] .side { background: var(--ink); border: 0; } html[data-look="poster"] .side button { color: rgba(255,255,255,.7); }
+html[data-look="poster"] .side button:hover { background: rgba(255,255,255,.08); color: #fff; } html[data-look="poster"] .side button.on { background: rgba(255,255,255,.14); color: #fff; }
+html[data-look="poster"] .side button.on::before { background: #fff; } html[data-look="poster"] .side .group { color: rgba(255,255,255,.45); }
+html[data-look="poster"] .side .logo-r { display: none; } html[data-look="poster"] .side .logo-w { display: block; } html[data-look="poster"] .side .lbl { color: rgba(255,255,255,.6); }
+.lh-poster { margin-top: -62px; }
+.lh-poster .shot { height: 430px; position: relative; background: var(--tone, #123a8f) center top / cover no-repeat; overflow: hidden; }
+.lh-poster .shot.cut { background: radial-gradient(120% 80% at 50% 30%, #2a56b8, #0c1b3a); display: grid; place-items: center; }
+.lh-poster .shot.cut img { max-width: 70%; max-height: 300px; object-fit: contain; filter: drop-shadow(0 30px 30px rgba(0,0,0,.45)); }
+.lh-poster .shot.cut .letter { color: #fff; }
+.lh-poster .shot::after { content: ''; position: absolute; inset: auto 0 0 0; height: 140px; background: linear-gradient(transparent, var(--paper)); }
+.lh-poster .stamp { position: absolute; right: 18px; top: 78px; z-index: 2; background: var(--ok); color: #fff; font: 800 12px var(--f-body); letter-spacing: .1em; padding: 9px 14px; border-radius: 99px; box-shadow: 0 8px 18px -6px rgba(106,53,201,.7); animation: stampin .45s cubic-bezier(.3,1.5,.5,1) .2s both; }
+.lh-poster.bad .stamp { background: var(--bad); box-shadow: 0 8px 18px -6px rgba(201,42,29,.7); } .lh-poster.wait .stamp { background: var(--wire); }
+.lh-poster .sheet { position: relative; z-index: 3; margin: -96px 12px 0; background: #fff; border-radius: 26px; padding: 12px 20px 18px; box-shadow: 0 -18px 40px -18px rgba(12,27,58,.35); }
+.lh-poster .grab { width: 44px; height: 5px; border-radius: 5px; background: #d5dae3; margin: 0 auto 14px; }
+.lh-poster h1 { font-size: 26px; } .lh-poster .sub { font-size: 13.5px; color: var(--muted); margin-top: 4px; }
+@keyframes stampin { from { transform: scale(1.8) rotate(-10deg); opacity: 0; } }
+html[data-look="poster"] .lh-poster + .wrap, html[data-look="poster"] #ticket + .wrap { margin-top: 0; }
+
+/* =============== 3. PASSBOOK: a payment app's purple done screen =============== */
+html[data-look="passbook"] {
+  --ink: #111111; --ink-2: #2a2a2a; --text: #111111; --muted: #6b7280; --faint: #9aa0aa;
+  --paper: #f4f5f7; --card: #ffffff; --line: #eef0f3; --line-2: #dfe2e7;
+  --violet: #6a35c9; --violet-2: #7c47db; --violet-soft: #efe8fb;
+  --wire: #6a35c9; --wire-soft: #efe8fb; --wire-line: #d9c8f5;
+  --ok: #6a35c9; --ok-soft: #efe8fb;
+  --r: 16px; --sh: 0 10px 26px -18px rgba(0,0,0,.3);
+}
+html[data-look="passbook"] .btn { background: #111; border-radius: 14px; box-shadow: none; } html[data-look="passbook"] .btn:hover { background: #000; }
+html[data-look="passbook"] .btn.ghost { background: #fff; color: #111; border: 1px solid #e3e6ea; }
+html[data-look="passbook"] .btn.wire { background: var(--ok); }
+html[data-look="passbook"] .card { border: 0; }
+html[data-look="passbook"] .kv { font-size: 14.5px; }
+html[data-look="passbook"] .money { letter-spacing: -.04em; }
+html[data-look="passbook"] .plus { color: var(--ok); }
+html[data-look="passbook"] .scan-tile { background: var(--ok); }
+html[data-look="passbook"] .scan-tile .qrbox::after { background: #111; box-shadow: none; }
+html[data-look="passbook"] .tabbar a.scan .ring { background: var(--ok); box-shadow: 0 8px 18px -6px rgba(106,53,201,.6), 0 0 0 5px #fff; }
+html[data-look="passbook"] .side button.on { background: var(--ok-soft); color: var(--ok); } html[data-look="passbook"] .side button.on::before { background: var(--ok); }
+html[data-look="passbook"] .wallet-card { background: var(--ok); }
+.lh-passbook { margin-top: -62px; }
+.lh-passbook .head { background: var(--ok); color: #fff; padding: 82px 22px 86px; text-align: center; }
+.lh-passbook.bad .head { background: #c92a1d; } .lh-passbook.wait .head { background: #b8620f; }
+.lh-passbook .tick { width: 76px; height: 76px; border-radius: 50%; background: #fff; margin: 0 auto 14px; display: grid; place-items: center; animation: stampin .45s cubic-bezier(.3,1.5,.5,1) .1s both; }
+.lh-passbook .tick svg { width: 40px; height: 40px; fill: none; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; stroke: var(--ok); }
+.lh-passbook.bad .tick svg { stroke: #c92a1d; } .lh-passbook.wait .tick svg { stroke: #b8620f; }
+.lh-passbook h1 { color: #fff; font-size: 34px; letter-spacing: -.03em; }
+.lh-passbook .head p { opacity: .9; margin-top: 8px; font-size: 14px; }
+.lh-passbook .slip { background: #fff; margin: -58px 16px 0; border-radius: 16px; padding: 14px 16px; box-shadow: 0 10px 26px -14px rgba(0,0,0,.35); position: relative; display: flex; gap: 14px; align-items: center; }
+.lh-passbook .slip img, .lh-passbook .slip .letter { width: 74px; height: 74px; object-fit: contain; background: #f4f5f7; border-radius: 12px; padding: 6px; flex: none; font-size: 40px; display: grid; place-items: center; opacity: 1; color: var(--ok); }
+.lh-passbook .slip b { display: block; font: 700 16px/1.25 var(--f-body); }
+.lh-passbook .slip span { font-size: 12.5px; color: var(--muted); }
+body.has-hero .bar { position: relative; z-index: 4; }
+html[data-look="passbook"] body.has-hero .bar { color: #fff; }
+html[data-look="passbook"] body.has-hero .bar .logo-r, html[data-look="poster"] body.has-hero .bar .logo-r { display: none; }
+html[data-look="passbook"] body.has-hero .bar .logo-w, html[data-look="poster"] body.has-hero .bar .logo-w { display: block; }
+html[data-look="passbook"] body.has-hero .bar .who, html[data-look="passbook"] body.has-hero .bar .who a,
+html[data-look="poster"] body.has-hero .bar .who, html[data-look="poster"] body.has-hero .bar .who a { color: #fff; text-shadow: 0 1px 6px rgba(0,0,0,.35); }
+html[data-look="passbook"] body.has-hero .bar .lbl, html[data-look="poster"] body.has-hero .bar .lbl { color: rgba(255,255,255,.75); }
+html[data-look="passbook"] body.has-hero .lookpick > button, html[data-look="poster"] body.has-hero .lookpick > button { color: #fff; border-color: rgba(255,255,255,.45); }
+html[data-look="passbook"] body.has-hero .bar .who a.signin, html[data-look="poster"] body.has-hero .bar .who a.signin { border-color: rgba(255,255,255,.5); }
+
+/* ---------- home: the same page, three ways ---------- */
+.scan-tile b { color: #fff; }
+.home-art { display: none; }
+html[data-look="showroom"] body.home.has-hero .bar { position: relative; }
+html[data-look="showroom"] .home-art { display: grid; place-items: center; position: relative; height: 230px; max-width: 520px; margin: -8px auto 0; overflow: hidden; }
+html[data-look="showroom"] .home-art::before { content: ''; position: absolute; left: 50%; top: -70px; width: 380px; height: 330px; transform: translateX(-50%); background: radial-gradient(closest-side, rgba(255,244,224,.32), rgba(255,244,224,.05) 60%, transparent 75%); clip-path: polygon(38% 0, 62% 0, 100% 100%, 0 100%); }
+html[data-look="showroom"] .home-art .ha-cut { position: relative; z-index: 1; width: 64%; max-height: 190px; object-fit: contain; filter: drop-shadow(0 22px 20px rgba(0,0,0,.7)); }
+html[data-look="showroom"] .home-art .line { position: absolute; left: 22px; right: 22px; bottom: 14px; height: 2px; background: var(--red); box-shadow: 0 0 14px var(--red), 0 0 2px #fff; z-index: 2; }
+html[data-look="showroom"] .home-art .line::before, html[data-look="showroom"] .home-art .line::after { content: ''; position: absolute; top: -6px; width: 14px; height: 14px; border-radius: 50%; background: var(--red); box-shadow: 0 0 16px var(--red); }
+html[data-look="showroom"] .home-art .line::before { left: -6px; } html[data-look="showroom"] .home-art .line::after { right: -6px; }
+html[data-look="showroom"] .home-art .ha-poster { display: none; }
+
+html[data-look="poster"] .home-art { display: block; margin-top: -62px; height: 360px; position: relative; overflow: hidden; }
+html[data-look="poster"] .home-art .ha-poster { position: absolute; inset: 0; background: #0b0b0d center 40% / cover no-repeat; }
+html[data-look="poster"] .home-art::after { content: ''; position: absolute; inset: auto 0 0 0; height: 120px; background: linear-gradient(transparent, var(--paper)); }
+html[data-look="poster"] .home-art .ha-cut, html[data-look="poster"] .home-art .line { display: none; }
+html[data-look="poster"] .home-top { position: relative; z-index: 2; margin-top: -84px; }
+html[data-look="poster"] .home-top h1 { background: #fff; border-radius: 22px; padding: 18px 18px 16px; box-shadow: 0 -14px 34px -18px rgba(12,27,58,.4); font-size: 30px; }
+
+html[data-look="passbook"] body.home::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 300px; background: var(--ok); z-index: 0; }
+html[data-look="passbook"] body.home main { position: relative; z-index: 1; }
+html[data-look="passbook"] .home-top h1, html[data-look="passbook"] .home-top h1 em { color: #fff; }
+html[data-look="passbook"] .home-top .lead { color: rgba(255,255,255,.88); }
+html[data-look="passbook"] .home-top .lead .hi { opacity: .85; }
+html[data-look="passbook"] .home .scan-tile { background: #111; }
+html[data-look="passbook"] .home .scan-tile .qrbox::after { background: var(--ok); box-shadow: 0 0 10px var(--ok); }
+
+/* admin: the look switch under the logo */
+.side .side-look { margin: -6px 8px 10px; }
+.side .side-look > button { width: 34px; height: 34px; padding: 0; justify-content: center; border: 1.5px solid var(--line-2); border-radius: 50%; color: var(--muted); }
+.side .side-look menu { left: 0; right: auto; }
+.side .side-look menu button { color: var(--text); padding: 9px 10px; }
+html[data-look="poster"] .side .side-look menu button { color: #0c1b3a; }
+html[data-look="poster"] .side .side-look > button { color: rgba(255,255,255,.75); border-color: rgba(255,255,255,.3); }
+@media (max-width: 860px) { .side .side-look { margin: 0; flex: none; } }
+
+/* wallet card per look */
+html[data-look="showroom"] .hero.wallet-card { background: linear-gradient(160deg, #1b1b20, #0f0f12); border: 1px solid var(--line-2); border-radius: 6px; box-shadow: 0 0 0 1px rgba(227,30,36,.0), 0 20px 40px -20px rgba(227,30,36,.45); }
+html[data-look="showroom"] .hero.wallet-card .eyebrow { color: var(--red); }
+html[data-look="showroom"] .hero.wallet-card .money { font-size: 72px; }
+html[data-look="passbook"] .hero.wallet-card .eyebrow { color: rgba(255,255,255,.85); }
+.bar .who { max-width: 46vw; }
+
+/* Calm pass: Poster and Passbook print "+₹N added" in the hero, so the body skips the big number. */
+html[data-look="poster"] .amt-big, html[data-look="passbook"] .amt-big { display: none; }
+html[data-look="passbook"] .home-top .trust-line { color: rgba(255,255,255,.85); }
+html { scroll-padding-bottom: 120px; }
+body.has-tabbar { padding-bottom: calc(var(--tabbar) + 30px); }   /* the bar + the Scan ring that rises above it */
+.hi { line-height: 1.5; }
+label.f .hi, details.fold > summary .hi { line-height: 1.4; }
+/* top bar: the name only on phones; the role was crowding it */
+.bar { min-height: 60px; }
+.bar .who-role { display: none; }
+@media (min-width: 480px) { .bar .who-role { display: inline; } }
+.bar .who { max-width: 40vw; }
+.lookpick > button { width: 40px; height: 40px; }
+/* segmented tabs on My pages */
+.tabs { margin: 4px 0 18px; }
+.tabs button { min-height: 40px; font-size: 14px; }
+html[data-look="showroom"] .tabs button.on { background: #26262c; color: #fff; box-shadow: inset 0 -2px 0 var(--red); }
+/* back link: a real tap target */
+.back { min-height: 44px; margin: 0; padding-right: 12px; }
+.pane-h { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 4px 2px 10px; }
+.pane-h h2 { margin: 0; }
+/* buttons: one height family */
+.btn { min-height: 56px; }
+.btn.small { min-height: 44px; }
+.choices.fam button { min-height: 44px; }
+details.fold > summary { min-height: 44px; }
+.btn.withic > span { display: flex; flex-direction: column; align-items: flex-start; }
+.btn.withic > span .hi { margin: 0; }
+/* Wallet > More: each row an icon tile, one line of help, a chevron */
+.more { margin-top: 26px; }
+.more-row { min-height: 64px; gap: 14px; padding: 10px 2px; }
+.more-row > .ic:first-child { width: 40px; height: 40px; padding: 10px; border-radius: 12px; background: var(--ok-soft); }
+.more-row .grow b { font-size: 15.5px; }
+.more-row .grow .small { display: block; margin-top: 1px; }
+html[data-look="showroom"] .more-row > .ic:first-child { background: #1c1c21; color: var(--text); border: 1px solid var(--line); }
+/* history: two lines per entry, amount and state on the right */
+.list.hist { background: var(--card); border-radius: var(--r); padding: 2px 16px; box-shadow: var(--sh); }
+html[data-look="showroom"] .list.hist { border: 1px solid var(--line); border-radius: 6px; }
+.list.hist li { display: flex; gap: 14px; align-items: flex-start; padding: 14px 0; }
+.h-name { display: block; font-weight: 650; font-size: 15px; line-height: 1.3; }
+.h-meta { font-size: 13px; color: var(--muted); margin-top: 3px; }
+.h-code { font-family: var(--f-mono); font-size: 12px; letter-spacing: .02em; white-space: nowrap; }
+.h-why { font-size: 12.5px; color: var(--faint); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.h-amt { text-align: right; flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+.h-amt b { font-size: 16px; font-variant-numeric: tabular-nums; }
+.h-st { font-size: 12px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+.h-st.ok { color: var(--ok); } .h-st.bad { color: var(--bad); }
+/* empty states: a mark, one line, one button */
+.empty-state { text-align: center; padding: 28px 20px 22px; }
+.empty-state .empty-ic { width: 48px; height: 48px; padding: 12px; border-radius: 50%; background: var(--ok-soft); color: var(--ok); margin: 0 auto 10px; display: block; }
+.empty-state h3 { margin-bottom: 4px; }
+.empty-state p { margin: 0 auto 16px; max-width: 30ch; }
+/* scanner: when the camera is off, a calm note, not a red block */
+.cam-note { margin: 12px 2px 0; font-size: 14px; color: var(--muted); text-align: center; }
+.cam-note .hi { font-size: 12.5px; }
+.lh-showroom .stage { height: clamp(210px, 34vh, 300px); }
+.lh-showroom .stage img { max-height: calc(100% - 70px); }
+.lh-showroom .v h1 { font-size: clamp(40px, 12.5vw, 52px); }
+.lh-poster .shot { height: clamp(330px, 50vh, 430px); }
+.card.earned { padding: 18px 16px; }
+.card.earned .money { margin-bottom: 4px; }
+.card.earned + .btn { margin-top: 4px; }
+.linkbtn { min-height: 48px; }
+/* forms: labels breathe, Hindi under the English never touches the field */
+label.f { margin: 16px 0 6px; }
+.card > h3 + label.f, .card > h2 + p + label.f { margin-top: 12px; }
+input, select, textarea { min-height: 48px; }
+.check { min-height: 44px; align-items: center; }
+.check input { margin-top: 0; }
+/* KYC photo tiles: buttons are real 44px targets */
+.kyc-ph-b .btn { min-height: 44px; font-size: 14px; }
+/* lists inside cards */
+.list li { padding: 14px 0; }
+/* passbook home: the purple band grows with the heading, the line under the tile stays readable */
+html[data-look="passbook"] body.home::before { display: none; }
+html[data-look="passbook"] .home-top { position: relative; isolation: isolate; }
+html[data-look="passbook"] .home-top::before { content: ''; position: absolute; z-index: -1; left: 0; right: 0; top: -120px; bottom: 82px; background: var(--ok); box-shadow: 0 0 0 100vmax var(--ok); clip-path: inset(0 -100vmax); }
+html[data-look="passbook"] .home-top .trust-line { color: var(--muted); }
+/* gifts and badges: soft surfaces instead of dashed boxes */
+.badge { border-style: solid; border-color: var(--line); background: var(--card); }
+html[data-look="showroom"] .badge { background: transparent; }
+@media (max-width: 380px) {
+  .wrap, .home-top, .ticket { padding-left: 14px; padding-right: 14px; }
+  .tabs button { padding: 9px 8px; font-size: 13.5px; }
+  html[data-look="showroom"] .home-top h1 { font-size: 46px; }
+  html[data-look="showroom"] .hero.wallet-card .money { font-size: 60px; }
+}
+.scan-tile > span:nth-child(2) { flex: 1; min-width: 0; }
+.scan-tile b { white-space: nowrap; font-size: 21px; }
+
+.sw-shop { background: linear-gradient(180deg, #7a4788 0 55%, #f3f4f8 56%); }
+.sw-site { background: linear-gradient(180deg, #0f766e 0 55%, #f3f4f8 56%); }
+html[data-skin="shop"], html[data-skin="site"] {
+  --ink: #121318; --ink-2: #383a43; --text: #121318; --muted: #686b76; --faint: #9a9da8;
+  --paper: #f3f4f8; --card: #ffffff; --line: #e3e5eb; --line-2: #eceef2;
+  --f-display: 'Archivo', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --r: 20px; --sh: 0 1px 2px rgba(18,19,24,.04);
+}
+html[data-skin="shop"] {
+  --acc: #7a4788; --acc-text: #653a70; --acc-soft: #f4edf6; --acc-line: #e1cfe6; --acc-deep: #3f2a6b;
+  --band: linear-gradient(150deg, #8f5a9d 0%, #6e3f7d 50%, #3f2a6b 100%); --acc-glow: rgba(122,71,136,.55);
+}
+html[data-skin="site"] {
+  --acc: #0f766e; --acc-text: #115e59; --acc-soft: #e6f4f2; --acc-line: #c4e4df; --acc-deep: #134e4a;
+  --band: linear-gradient(150deg, #1d9a8f 0%, #0f766e 50%, #134e4a 100%); --acc-glow: rgba(15,118,110,.5);
+}
+html[data-skin="shop"], html[data-skin="site"] {
+  --violet: var(--acc); --violet-2: var(--acc-text); --violet-soft: var(--acc-soft);
+  --wire: var(--acc); --wire-soft: var(--acc-soft); --wire-line: var(--acc-line);
+  --ok: var(--acc); --ok-soft: var(--acc-soft);
+}
+html[data-skin="shop"] h1, html[data-skin="shop"] h2, html[data-skin="site"] h1, html[data-skin="site"] h2 { font-family: var(--f-display); font-weight: 800; letter-spacing: -.02em; }
+html[data-skin="shop"] .btn, html[data-skin="site"] .btn { background: var(--acc); color: #fff; border-radius: 14px; font-weight: 700; }
+html[data-skin="shop"] .btn:hover, html[data-skin="site"] .btn:hover { background: var(--acc-text); }
+html[data-skin="shop"] .btn.ghost, html[data-skin="site"] .btn.ghost { background: #fff; color: var(--acc-text); border: 1px solid var(--line); }
+html[data-skin="shop"] .card, html[data-skin="site"] .card { background: #fff; border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--sh); }
+/* home: the gradient band with rounded bottom corners, like the Retailer app's .r-band */
+html[data-skin="shop"] .home-top::before, html[data-skin="site"] .home-top::before {
+  left: calc(50% - 50vw); right: calc(50% - 50vw); background: var(--band); box-shadow: none; clip-path: none; border-radius: 0 0 28px 28px;
+}
+html[data-skin="shop"] .home-top h1, html[data-skin="site"] .home-top h1 { font-size: 26px; font-weight: 800; }
+html[data-skin="shop"] .home .scan-tile, html[data-skin="site"] .home .scan-tile { background: var(--acc-deep); border-radius: 20px; box-shadow: 0 12px 26px -14px var(--acc-glow); }
+html[data-skin="shop"] .home .scan-tile .qrbox::after, html[data-skin="site"] .home .scan-tile .qrbox::after { background: #fff; box-shadow: 0 0 10px rgba(255,255,255,.7); }
+html[data-skin="shop"] .hero.wallet-card, html[data-skin="site"] .hero.wallet-card { background: var(--band); border-radius: 20px; }
+/* the bottom bar: white, accent label + soft pill on the open tab, accent centre button with a white ring */
+html[data-skin="shop"] .tabbar, html[data-skin="site"] .tabbar { background: #fff; backdrop-filter: none; border-top: 1px solid var(--line); }
+html[data-skin="shop"] .tabbar a, html[data-skin="site"] .tabbar a { font: 700 11px var(--f-body); color: var(--muted); }
+html[data-skin="shop"] .tabbar a.on, html[data-skin="site"] .tabbar a.on { color: var(--acc-text); }
+html[data-skin="shop"] .tabbar a.on:not(.scan) .ic, html[data-skin="site"] .tabbar a.on:not(.scan) .ic { background: var(--acc-soft); border-radius: 999px; padding: 3px 14px; box-sizing: content-box; }
+html[data-skin="shop"] .tabbar a.scan .ring, html[data-skin="site"] .tabbar a.scan .ring { width: 52px; height: 52px; background: var(--acc); border: 4px solid #fff; box-shadow: 0 8px 18px -4px var(--acc-glow); }
+html[data-skin="shop"] .tabs button.on, html[data-skin="site"] .tabs button.on { background: var(--acc-soft); color: var(--acc-text); }
+/* the bar sits on the band on home: white logo and text, like the Retailer app's header */
+html[data-skin="shop"] body.home .bar .logo-r, html[data-skin="site"] body.home .bar .logo-r { display: none; }
+html[data-skin="shop"] body.home .bar .logo-w, html[data-skin="site"] body.home .bar .logo-w { display: block; }
+html[data-skin="shop"] body.home .bar .who, html[data-skin="shop"] body.home .bar .who a, html[data-skin="shop"] body.home .bar .lbl,
+html[data-skin="site"] body.home .bar .who, html[data-skin="site"] body.home .bar .who a, html[data-skin="site"] body.home .bar .lbl { color: #fff; }
+html[data-skin="shop"] body.home .lookpick > button, html[data-skin="site"] body.home .lookpick > button { color: #fff; border-color: rgba(255,255,255,.45); }

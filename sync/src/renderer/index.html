@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Avatar Sync</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="app-header">
+        <div>
+          <h1>Avatar Sync</h1>
+          <p>Copies your Tally books to Avatar. It only reads from Tally, unless you allow approved orders to be sent below.</p>
+        </div>
+        <div class="header-status">
+          <span id="dataModeBadge" class="status-pill muted" hidden>Local mirror</span>
+          <span id="connectionBadge" class="status-pill muted">Tally: not checked</span>
+        </div>
+      </header>
+
+      <section id="setupView" class="home" hidden>
+        <article class="panel home-panel">
+          <div class="panel-heading"><h2>Connect Tally</h2></div>
+          <p id="setupNote" role="status">Looking for Tally...</p>
+          <ol id="setupSteps" class="setup-steps" hidden>
+            <li>Open Tally on this PC and open your company.</li>
+            <li>In TallyPrime press <strong>F1</strong> (Help), then <strong>Settings</strong>, then <strong>Connectivity</strong>.</li>
+            <li>Open <strong>Client/Server configuration</strong>.</li>
+            <li>Set <strong>TallyPrime acts as</strong> to <strong>Both</strong>, and the <strong>Port</strong> to <strong>9000</strong>. Save.</li>
+            <li>Let Tally close and open again, open your company, then press <strong>Look again</strong>.</li>
+            <li>Tally.ERP 9: press <strong>F12</strong>, then <strong>Advanced Configuration</strong>, and set the same two things.</li>
+          </ol>
+          <div class="home-settings-row">
+            <label>Tally is on <input id="setupIp" value="localhost" /></label>
+            <label>Port <input id="setupPort" type="number" min="1" max="65535" value="9000" /></label>
+            <button id="setupFind" class="secondary-button">Look again</button>
+          </div>
+          <div id="setupChoose" hidden>
+            <div id="setupCompanies" class="setup-companies"></div>
+            <div class="home-settings-row">
+              <label>
+                Copy
+                <select id="setupYears">
+                  <option value="year">This financial year</option>
+                  <option value="all">Everything since the books began (slower)</option>
+                </select>
+              </label>
+              <button id="setupStart" class="primary-button">Start</button>
+            </div>
+          </div>
+          <ul id="setupProgress" class="home-companies" hidden></ul>
+        </article>
+      </section>
+
+      <section id="homeView" class="home">
+        <div id="homeAlert" class="home-alert" hidden>
+          <span class="home-alert-text"></span>
+          <button class="secondary-button home-check-tally">Check Tally</button>
+        </div>
+        <article class="panel home-panel">
+          <div class="panel-heading">
+            <h2>Companies</h2>
+            <span id="homeSummary">Loading…</span>
+          </div>
+          <ul id="homeCompanies" class="home-companies"></ul>
+          <button id="setupOpen" class="link-button">Add a company</button>
+        </article>
+        <article id="homeSettings" class="panel home-panel">
+          <div class="panel-heading">
+            <h2>Settings</h2>
+            <span id="lastSyncText">Never synced</span>
+          </div>
+          <div class="home-settings-row">
+            <label class="inline-check">
+              <input id="automaticSyncToggle" type="checkbox" />
+              Sync automatically
+            </label>
+            <label class="home-frequency">
+              How often
+              <select id="frequencySelect">
+                <option value="5m">Every 5 minutes</option>
+                <option value="10m">Every 10 minutes</option>
+                <option value="15m">Every 15 minutes</option>
+                <option value="30m">Every 30 minutes</option>
+                <option value="1h">Every 1 hour</option>
+                <option value="6h">Every 6 hours</option>
+                <option value="24h">Every 24 hours</option>
+              </select>
+            </label>
+            <label class="inline-check">
+              <input id="startAtLoginToggle" type="checkbox" />
+              Start Avatar Sync when Windows starts
+            </label>
+            <label class="inline-check">
+              <input id="sendOrdersToggle" type="checkbox" />
+              Send approved orders to Tally
+            </label>
+            <label class="home-frequency">Ask Tally gently from <select id="officeFromSelect"></select></label>
+            <label class="home-frequency">to <select id="officeToSelect"></select></label>
+            <label class="home-frequency">After Tally starts, wait <input id="startWaitInput" type="number" min="0" max="60" /> minutes</label>
+          </div>
+          <p class="panel-note">Approved orders go in as optional vouchers, only after someone approves them in Avatar. Set the gentle hours to your office hours: Avatar Sync asks Tally for less at a time then. The wait gives people time to log in: Tally can close if it is asked something on its login screen.</p>
+        </article>
+        <button id="advancedToggle" class="link-button">Advanced tools ▸</button>
+      </section>
+
+      <div id="advancedView" hidden>
+      <section class="launch-strip">
+        <div>
+          <h2>Start Avatar Sync</h2>
+          <p>Choose fresh sync while validating accuracy. Open existing data only for review/comparison.</p>
+        </div>
+        <div class="button-row">
+          <button id="startSyncButton" class="primary-button">Start With Fresh Sync</button>
+          <button id="openExistingDataButton" class="secondary-button">Start With Existing Data</button>
+        </div>
+      </section>
+
+      <section class="control-grid">
+        <article class="panel">
+          <div class="panel-heading">
+            <h2>Connection</h2>
+            <span id="statusText">Tally status unknown</span>
+          </div>
+          <div class="form-grid connection-form">
+            <label>
+              IP Address
+              <input id="ipInput" value="localhost" />
+            </label>
+            <label>
+              Port
+              <input id="portInput" type="number" value="9000" />
+            </label>
+          </div>
+          <div class="button-row">
+            <button id="testConnectionButton" class="primary-button">Test Connection</button>
+            <button id="fetchCompaniesButton" class="secondary-button">Refresh Companies</button>
+          </div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-heading">
+            <h2>Company</h2>
+            <span id="companyCount">0 detected</span>
+          </div>
+          <label>
+            Detected Companies
+            <select id="companySelect"></select>
+          </label>
+        </article>
+      </section>
+
+      <nav class="main-nav">
+        <button class="nav-button active" data-screen="overview">Overview</button>
+        <button class="nav-button" data-screen="sync">Sync Center</button>
+        <button class="nav-button" data-screen="data">Data Explorer</button>
+        <button class="nav-button" data-screen="all-sync">All Sync</button>
+        <button class="nav-button" data-screen="reports">Reports</button>
+        <button class="nav-button" data-screen="sales-order-export">Sales Order Export</button>
+        <button class="nav-button" data-screen="diagnostics">Diagnostics</button>
+      </nav>
+
+      <section id="screen-overview" class="screen">
+        <div class="summary-bar">
+          <div>
+            <h2>Saved SQLite Mirror Totals</h2>
+            <p>These are saved database rows, not only the inserted/updated count from the last run.</p>
+          </div>
+          <button id="refreshOverviewButton" class="secondary-button">Refresh Totals</button>
+        </div>
+        <div id="overviewCards" class="metric-grid"></div>
+        <article class="panel">
+          <div class="panel-heading">
+            <h2>Mirror Status</h2>
+            <span id="lastStatusText">No status yet</span>
+          </div>
+          <dl class="info-grid">
+            <div>
+              <dt>Display Company</dt>
+              <dd id="overviewCompany">-</dd>
+            </div>
+            <div>
+              <dt>Database Path</dt>
+              <dd id="overviewDbPath">-</dd>
+            </div>
+            <div>
+              <dt>Last Sync</dt>
+              <dd id="overviewLastSync">-</dd>
+            </div>
+          </dl>
+        </article>
+      </section>
+
+      <section id="screen-sync" class="screen hidden">
+        <article class="panel">
+          <div class="panel-heading">
+            <h2>Local Sync</h2>
+            <span>Fresh full sync replaces old Avatar data for the selected company.</span>
+          </div>
+          <div class="form-grid sync-form">
+            <label>
+              From Date
+              <input id="fromDateInput" type="date" />
+            </label>
+            <label>
+              To Date
+              <input id="toDateInput" type="date" />
+            </label>
+            <label>
+              AlterID Range Interval
+              <select id="batchSizeSelect">
+                <option value="100">100 - smallest requests</option>
+                <option value="250">250 - dense months</option>
+                <option value="500" selected>500 - recommended</option>
+                <option value="1000">1000 - sparse months only</option>
+                <option value="2000">2000</option>
+                <option value="5000">5000</option>
+                <option value="7500">7500</option>
+                <option value="10000">10000 - not recommended</option>
+              </select>
+              <span class="field-note">This is the starting size only. Tally answers about a thousand vouchers, or nine megabytes, in one request; past that it times out and the sync recovers by halving the range, which costs about a hundred seconds. The sync now lowers this by itself when that happens and raises it again when requests come back cleanly, so a larger number here does not make a sync faster.</span>
+            </label>
+          </div>
+          <div class="button-row">
+            <button id="runFullSyncButton" class="primary-button">Run Fresh Full Sync</button>
+            <button id="runIncrementalSyncButton" class="secondary-button">Run Incremental Sync</button>
+            <button id="stopSyncButton" class="secondary-button" hidden>Stop Sync</button>
+          </div>
+        </article>
+
+        <article id="candidatePanel" class="panel" hidden>
+          <div class="panel-heading">
+            <h2>Kept Full Syncs</h2>
+            <span>Work a full sync already finished is kept here until it is safely handed over. Nothing here changes the live mirror until you hand it over.</span>
+          </div>
+          <div id="candidateList"></div>
+          <p id="candidateStatus" class="hint"></p>
+        </article>
+
+        <article class="panel">
+          <div class="panel-heading">
+            <h2>Sync Vouchers by Date Range</h2>
+            <span>Serial daily repair. Does not advance the global ALTERID checkpoint.</span>
+          </div>
+          <div class="form-grid sync-form">
+            <label>Voucher Types (optional, comma separated)<input id="voucherTypesInput" placeholder="Sales, Credit Note" /></label>
+            <label class="checkbox-label"><input id="forceVoucherResyncToggle" type="checkbox" /> Force bounded replacement</label>
+          </div>
+          <div class="button-row">
+            <button id="runVoucherDateRangeButton" class="secondary-button">Sync Vouchers by Date Range</button>
+          </div>
+          <p class="hint">Uses the selected company and From/To dates above. Existing rows are upserted; stale bounded rows are removed only when force replacement is checked and every batch succeeds.</p>
+        </article>
+
+        <article class="data-panel">
+          <div class="progress-head">
+            <h2>Progress Log</h2>
+            <span id="syncModeLabel" class="status-pill muted">waiting</span>
+          </div>
+          <div class="progress-box">
+            <div class="progress-head">
+              <strong id="progressStage">Not started</strong>
+              <span id="progressPercent">0%</span>
+            </div>
+            <div class="progress-track">
+              <div id="progressFill" class="progress-fill" style="width: 0%"></div>
+            </div>
+            <p id="progressMessage">Press Start With Fresh Sync, then Run Fresh Full Sync.</p>
+          </div>
+          <p id="syncSummary" class="hint">Ready.</p>
+          <div id="syncHealthReport" class="sync-health hidden"></div>
+          <div id="syncLogContainer" class="table-container compact"></div>
+        </article>
+      </section>
+
+      <section id="screen-data" class="screen hidden">
+        <div class="summary-bar">
+          <div>
+            <h2>Display Scope</h2>
+            <p>Only the selected company's local mirror is shown here. Choose Combined only for cross-company review.</p>
+          </div>
+          <label>
+            Display Company
+            <select id="displayCompanySelect"></select>
+          </label>
+        </div>
+        <div class="data-layout">
+          <aside class="entity-sidebar">
+            <div class="sidebar-heading">
+              <h2>Entities</h2>
+              <button id="refreshActiveTableButton" class="secondary-button">Refresh</button>
+            </div>
+            <div id="entityList" class="entity-list"></div>
+          </aside>
+          <article class="data-panel">
+            <div class="data-toolbar">
+              <div>
+                <h2 id="dataTitle">Vouchers</h2>
+                <p id="dataSubtitle">Select a company and entity.</p>
+              </div>
+              <div class="data-controls">
+                <input id="searchInput" placeholder="Search" />
+                <select id="limitSelect">
+                  <option value="50">50</option>
+                  <option value="100">100</option>
+                  <option value="200">200</option>
+                  <option value="500">500</option>
+                </select>
+                <div class="pager">
+                  <button id="firstPageButton" class="secondary-button">First</button>
+                  <button id="prevPageButton" class="secondary-button">Prev</button>
+                  <span id="pageStatus">Page 1</span>
+                  <button id="nextPageButton" class="secondary-button">Next</button>
+                  <button id="lastPageButton" class="secondary-button">Last</button>
+                </div>
+              </div>
+            </div>
+            <div id="dataTableContainer" class="table-container"></div>
+            <div id="rowDetail" class="row-detail hidden"></div>
+          </article>
+        </div>
+      </section>
+
+      <section id="screen-all-sync" class="screen hidden">
+        <div class="summary-bar">
+          <div>
+            <h2>All Synced Companies</h2>
+            <p>Company mirrors remain separate. Fresh sync cleans only the selected company.</p>
+          </div>
+          <button id="refreshAllSyncButton" class="secondary-button">Refresh All Sync</button>
+        </div>
+        <div id="allSyncContainer" class="company-sync-list"></div>
+      </section>
+
+      <section id="screen-reports" class="screen hidden">
+        <div class="summary-bar">
+          <div>
+            <h2>Sync Batch Report</h2>
+            <p>Use this after sync to see failed, partial, heavy, and mismatch batches.</p>
+          </div>
+          <button id="refreshBatchesButton" class="secondary-button">Refresh Batches</button>
+        </div>
+        <div id="batchReportContainer" class="table-container"></div>
+      </section>
+
+      <section id="screen-sales-order-export" class="screen hidden">
+        <div class="summary-bar">
+          <div>
+            <h2>Optional Sales Order Export Test</h2>
+            <p>Dry-run only. This validates synced ledger/item names and generates optional Sales Order XML without writing to Tally.</p>
+          </div>
+          <button id="refreshSalesOrderExportButton" class="secondary-button">Refresh Export Status</button>
+        </div>
+
+        <div class="compact-grid">
+          <article class="panel">
+            <h2>Bridge Status</h2>
+            <dl class="info-grid">
+              <div>
+                <dt>Local API</dt>
+                <dd id="salesOrderExportApi">-</dd>
+              </div>
+              <div>
+                <dt>Push Enabled</dt>
+                <dd id="salesOrderExportPushEnabled">false</dd>
+              </div>
+              <div>
+                <dt>Voucher Type</dt>
+                <dd id="salesOrderExportVoucherType">Sales Order</dd>
+              </div>
+              <div>
+                <dt>Optional Field</dt>
+                <dd id="salesOrderExportOptionalField">&lt;ISOPTIONAL&gt;Yes&lt;/ISOPTIONAL&gt;</dd>
+              </div>
+            </dl>
+          </article>
+
+          <article class="panel">
+            <h2>How To Test</h2>
+            <p class="hint">Pick the company above, paste a real party ledger and real stock item into the JSON, then click Generate Dry-run XML.</p>
+            <p class="hint">Expected safe output: ok true/false, validation errors if names do not match, and an XML preview path. No Tally write happens from this button.</p>
+          </article>
+        </div>
+
+        <article class="data-panel">
+          <div class="data-toolbar">
+            <div>
+              <h2>Build Optional Sales Order</h2>
+              <p id="salesOrderExportStatus">Ready.</p>
+            </div>
+            <div class="button-row">
+              <button id="loadSalesOrderSampleButton" class="secondary-button">Load Sample</button>
+              <button id="runSalesOrderDryRunButton" class="primary-button">Generate Dry-run XML</button>
+              <button id="pushSalesOrderButton" class="danger-primary-button">Push Optional Sales Order to Tally</button>
+            </div>
+          </div>
+          <div class="sales-order-builder">
+            <div class="form-grid sales-order-form">
+              <label>
+                Source Order ID
+                <input id="salesOrderSourceIdInput" placeholder="AVATAR-ORDER-001" />
+              </label>
+              <label>
+                Order Date
+                <input id="salesOrderDateInput" type="date" />
+              </label>
+              <label>
+                Reference
+                <input id="salesOrderReferenceInput" placeholder="Optional reference" />
+              </label>
+              <label>
+                Voucher Number
+                <input id="salesOrderVoucherNumberInput" placeholder="Auto: So/next" />
+              </label>
+              <label>
+                Voucher Type
+                <input id="salesOrderVoucherTypeInput" list="salesOrderVoucherTypeOptions" value="Sales Order" />
+                <datalist id="salesOrderVoucherTypeOptions"></datalist>
+              </label>
+              <label>
+                Party Ledger
+                <input id="salesOrderLedgerInput" list="salesOrderLedgerOptions" placeholder="Search exact Tally ledger name" />
+                <datalist id="salesOrderLedgerOptions"></datalist>
+              </label>
+              <label>
+                Sales Ledger
+                <input id="salesOrderSalesLedgerInput" list="salesOrderLedgerOptions" placeholder="Blank: the one this company uses most" />
+              </label>
+              <label>
+                Buyer Name
+                <input id="salesOrderBuyerInput" placeholder="Optional buyer name" />
+              </label>
+              <label>
+                Price Level
+                <input id="salesOrderPriceLevelInput" placeholder="Optional price level" />
+              </label>
+            </div>
+            <label>
+              Narration
+              <input id="salesOrderNarrationInput" placeholder="Dry-run optional sales order from Avatar Sync" />
+            </label>
+            <div class="line-items-head">
+              <h3>Items</h3>
+              <button id="addSalesOrderItemButton" class="secondary-button" type="button">Add Item</button>
+            </div>
+            <datalist id="salesOrderStockItemOptions"></datalist>
+            <div id="salesOrderItemsContainer" class="line-items"></div>
+          </div>
+          <details class="advanced-json-preview">
+            <summary>Advanced generated JSON preview</summary>
+            <textarea id="salesOrderPayloadInput" class="json-input" spellcheck="false"></textarea>
+          </details>
+          <pre id="salesOrderDryRunResult" class="json-block hidden"></pre>
+        </article>
+
+        <article class="data-panel">
+          <div class="data-toolbar">
+            <div>
+              <h2>Latest Export Logs</h2>
+              <p>Dry-run and push attempts are logged locally for audit.</p>
+            </div>
+          </div>
+          <div id="salesOrderExportLogs" class="table-container compact"></div>
+        </article>
+      </section>
+
+      <section id="screen-diagnostics" class="screen hidden">
+        <div class="compact-grid">
+          <article class="panel">
+            <h2>Diagnostics</h2>
+            <dl class="info-grid">
+              <div>
+                <dt>Tally URL</dt>
+                <dd id="diagTallyUrl">-</dd>
+              </div>
+              <div>
+                <dt>SQLite DB</dt>
+                <dd id="diagDbPath">-</dd>
+              </div>
+              <div>
+                <dt>Export Folder</dt>
+                <dd id="diagExportFolder">-</dd>
+              </div>
+              <div>
+                <dt>Last Sync</dt>
+                <dd id="diagLastSync">-</dd>
+              </div>
+            </dl>
+          </article>
+          <article class="panel">
+            <h2>Exports</h2>
+            <p class="hint">Exports are optional. SQLite is the source for display.</p>
+            <div class="button-row">
+              <button id="exportLedgersButton" class="secondary-button">Export Ledgers</button>
+              <button id="exportStockItemsButton" class="secondary-button">Export Stock Items</button>
+              <button id="exportVouchersButton" class="secondary-button">Export Vouchers</button>
+              <button id="exportAllButton" class="secondary-button">Export All</button>
+            </div>
+            <p id="exportStatus" class="hint">No export running.</p>
+          </article>
+          <article class="panel wide">
+            <h2>Cleanup</h2>
+            <p class="hint">Clean only generated files or only the selected company slate. Other company folders are kept separate.</p>
+            <div class="button-row">
+              <button id="cleanSelectedCompanySlateButton" class="danger-primary-button">Clean Selected Company Slate</button>
+              <button id="cleanupDebugButton" class="danger-button">Delete Debug Files</button>
+              <button id="cleanupSelectedExportsButton" class="danger-button">Delete Selected Company Exports</button>
+              <button id="cleanupAllExportsButton" class="danger-button">Delete All Exports</button>
+            </div>
+            <p id="cleanupStatus" class="hint">No cleanup running.</p>
+          </article>
+        </div>
+      </section>
+      </div>
+    </main>
+
+    <script type="module" src="./renderer.ts"></script>
+  </body>
+</html>

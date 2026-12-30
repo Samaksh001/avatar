@@ -1,0 +1,299 @@
+// Frozen copy of src/mobile/offline/outbox.ts as in the phone app live on 9 Dec 2026 (ph101, commit 1388c9c).
+// Read only by phoneUpdate.test.mjs, to prove an update and a rollback lose nothing. Do not edit.
+import { create } from 'zustand';
+import { persist, createJSONStorage } from 'zustand/middleware';
+import { syncQueueRepo } from '../../data/repositories/syncQueueRepo';
+import { useAuth } from '../../app/useAuth';
+import { encryptedKvStorage } from './db';
+
+// Client-side offline outbox. Every mobile WRITE goes through here, which
+// flushes to the server's idempotent /api/sync/batch endpoint (never a parallel
+// write path). Online writes flush immediately; offline writes stay Pending and
+// retry on reconnect. The idempotency key means a retried submit can't create a
+// duplicate order — the server returns the original result as a Conflict.
+export type OutboxStatus = 'pending' | 'syncing' | 'synced' | 'failed' | 'conflict' | 'unauthorized';
+
+const OUTBOX_STORE_NAME = 'avatar-mobile-outbox';
+
+// The outbox used to persist via zustand's default localStorage backend (plain
+// text). It now persists through encryptedKvStorage (AES-GCM, IndexedDB — see
+// db.ts) so a lost/stolen device with the browser closed exposes no queued
+// order/visit/note payloads. getItem falls back to the OLD localStorage key
+// exactly once, migrating it into the encrypted store, so nobody's already-queued
+// offline work silently disappears the first time they open the updated app.
+const outboxStorage = {
+  getItem: async (name: string): Promise<string | null> => {
+    const fromEncrypted = await encryptedKvStorage.getItem(name);
+    if (fromEncrypted !== null) return fromEncrypted;
+    try {
+      const legacy = localStorage.getItem(name);
+      if (legacy) {
+        await encryptedKvStorage.setItem(name, legacy);
+        localStorage.removeItem(name);
+        return legacy;
+      }
+    } catch { /* no legacy data or storage unavailable */ }
+    return null;
+  },
+  setItem: (name: string, value: string) => encryptedKvStorage.setItem(name, value),
+  removeItem: (name: string) => encryptedKvStorage.removeItem(name),
+};
+
+export interface OutboxItem {
+  key: string;              // idempotency key
+  entityType: string;       // order | visit_start | visit_end | note | collection_promise | advertisement_request | task_update
+  payload: any;
+  firm: string;
+  label: string;            // human summary for the queue UI
+  createdAt: string;        // ISO
+  status: OutboxStatus;
+  error?: string;
+  syncedAt?: string;
+  resultRef?: string;       // e.g. created order number
+  result?: any;
+  ownerUserId?: number;     // queues are isolated on shared devices
+  ownerName?: string;
+  attempts?: number;        // server-side failures so far (auto-retried up to AUTO_RETRY_LIMIT)
+}
+
+// A write the server answered "Failed" is tried again this many times on its
+// own before it waits for a person: most real failures on a phone are a busy
+// server or a half-dead connection, and the idempotency key makes a retry safe.
+const AUTO_RETRY_LIMIT = 3;
+
+interface OutboxState {
+  clientId: string;
+  items: OutboxItem[];
+  online: boolean;
+  flushing: boolean;
+  setOnline: (v: boolean) => void;
+  enqueue: (i: { entityType: string; payload: any; firm: string; label: string }) => OutboxItem;
+  flush: () => Promise<{ synced: number; failed: number; conflicts: number; pending: number }>;
+  removeSynced: () => void;
+  retryFailed: () => Promise<void>;
+  retryItem: (key: string) => Promise<void>;
+  discardItem: (key: string) => void;
+  purgeAll: () => void;
+  pendingCount: () => number;
+  requeueRetriable: () => number;
+}
+
+function uid(): string {
+  return 'ob_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+}
+
+function currentUserId(): number | null {
+  return useAuth.getState().user?.id ?? null;
+}
+
+export function itemBelongsToCurrentUser(item: OutboxItem): boolean {
+  const userId = currentUserId();
+  return userId !== null && item.ownerUserId === userId;
+}
+
+export const useOutbox = create<OutboxState>()(
+  persist(
+    (set, get) => ({
+      clientId: uid(),
+      items: [],
+      online: typeof navigator !== 'undefined' ? navigator.onLine : true,
+      flushing: false,
+
+      setOnline: (online) => { set({ online }); if (online) get().flush(); },
+
+      enqueue: ({ entityType, payload, firm, label }) => {
+        const user = useAuth.getState().user;
+        const item: OutboxItem = {
+          key: uid(), entityType, payload, firm, label,
+          createdAt: new Date().toISOString(), status: 'pending',
+          ownerUserId: user?.id, ownerName: user?.name,
+        };
+        set({ items: [item, ...get().items] });
+        return item;
+      },
+
+      flush: async () => {
+        const st = get();
+        // A send already running: note that more arrived, and it goes the
+        // moment that one finishes rather than on the next 30 s tick (a
+        // check-in tapped during another send used to wait for it).
+        if (st.flushing) { flushAgain = true; return { synced: 0, failed: 0, conflicts: 0, pending: st.pendingCount() }; }
+        const ownerUserId = currentUserId();
+        if (ownerUserId === null) return { synced: 0, failed: 0, conflicts: 0, pending: 0 };
+        const pending = st.items
+          .filter((i) => i.status === 'pending' && i.ownerUserId === ownerUserId)
+          .slice()
+          .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+        if (pending.length === 0 || !navigator.onLine) return { synced: 0, failed: 0, conflicts: 0, pending: pending.length };
+        set({ flushing: true, items: get().items.map((x) => pending.some((p) => p.key === x.key) ? { ...x, status: 'syncing' as OutboxStatus } : x) });
+        let synced = 0, failed = 0, conflicts = 0;
+        try {
+          // Group by firm so the server queue row is categorised correctly.
+          // Attendance goes in a batch of its own: the cloud keeps it with the
+          // person, not the company on screen (FIRM_OPTIONAL_ENTITIES).
+          const groupOf = (i: OutboxItem) => `${FIRM_OPTIONAL_ENTITIES.has(i.entityType) ? 'person' : 'firm'}:${i.firm}`;
+          const groups = Array.from(new Set(pending.map(groupOf)));
+          for (const key of groups) {
+            const group = pending.filter((i) => groupOf(i) === key);
+            const firm = group[0].firm;
+            const res = await syncQueueRepo.batch(st.clientId, firm, group.map((i) => ({ idempotencyKey: i.key, entityType: i.entityType, payload: i.payload, clientCreatedAt: i.createdAt })));
+            res.results.forEach((r, idx) => {
+              const it = group[idx];
+              if (!it) return;
+              const status: OutboxStatus = r.status === 'Synced' ? 'synced' : r.status === 'Conflict' ? 'conflict' : r.status === 'Unauthorized' ? 'unauthorized' : r.status === 'Failed' ? 'failed' : 'pending';
+              if (status === 'synced') synced++; else if (status === 'failed') failed++; else if (status === 'conflict') conflicts++;
+              const resultRef = r.result?.orderNumber || r.result?.order_number || (r.result?.id ? String(r.result.id) : undefined);
+              set({ items: get().items.map((x) => x.key === it.key ? { ...x, status, error: r.error, result: r.result, resultRef, syncedAt: status === 'synced' ? new Date().toISOString() : x.syncedAt, attempts: status === 'failed' ? (x.attempts || 0) + 1 : x.attempts } : x) });
+            });
+          }
+        } catch (e: any) {
+          // Network blip mid-flush: back to pending for the next attempt (never
+          // leave items stuck showing "Syncing…" with no request in flight).
+          set({ items: get().items.map((x) => x.ownerUserId === ownerUserId && x.status === 'syncing' ? { ...x, status: 'pending' as OutboxStatus, error: String(e?.message || e) } : x) });
+        } finally {
+          set({ flushing: false });
+        }
+        if (flushAgain) { flushAgain = false; if (get().pendingCount() > 0) void get().flush(); }
+        return { synced, failed, conflicts, pending: get().pendingCount() };
+      },
+
+      removeSynced: () => {
+        const ownerUserId = currentUserId();
+        set({ items: get().items.filter((i) => i.ownerUserId !== ownerUserId || (i.status !== 'synced' && i.status !== 'conflict')) });
+      },
+      retryFailed: async () => {
+        const ownerUserId = currentUserId();
+        set({ items: get().items.map((i) => i.ownerUserId === ownerUserId && i.status === 'failed' ? { ...i, status: 'pending', error: undefined } : i) });
+        await get().flush();
+      },
+      retryItem: async (key) => {
+        const ownerUserId = currentUserId();
+        set({ items: get().items.map((i) => i.key === key && i.ownerUserId === ownerUserId ? { ...i, status: 'pending', error: undefined } : i) });
+        await get().flush();
+      },
+      discardItem: (key) => {
+        const ownerUserId = currentUserId();
+        set({ items: get().items.filter((i) => !(i.key === key && i.ownerUserId === ownerUserId)) });
+      },
+      // Logout wipes the encrypted on-disk blob (db.ts's clearOfflineDataForUser)
+      // for every queued user on this shared device — but that alone leaves this
+      // in-memory `items` array stale. Any later set() (even an unrelated
+      // setOnline toggle) would persist and resurrect the wiped data, so logout
+      // must also purge the in-memory copy in the same breath.
+      purgeAll: () => set({ items: [] }),
+      // Puts this user's server-failed writes that still have automatic tries
+      // left back in the queue. Returns how many.
+      requeueRetriable: () => {
+        const ownerUserId = currentUserId();
+        let n = 0;
+        set({ items: get().items.map((i) => {
+          if (i.ownerUserId !== ownerUserId || i.status !== 'failed' || (i.attempts || 0) >= AUTO_RETRY_LIMIT) return i;
+          n++;
+          return { ...i, status: 'pending' as OutboxStatus };
+        }) });
+        return n;
+      },
+      pendingCount: () => {
+        const ownerUserId = currentUserId();
+        return get().items.filter((i) => i.ownerUserId === ownerUserId && i.status === 'pending').length;
+      },
+    }),
+    {
+      name: OUTBOX_STORE_NAME,
+      version: 2,
+      storage: createJSONStorage(() => outboxStorage),
+      // Legacy items deliberately remain unowned and quarantined. Assigning
+      // them to whoever logs in next could leak or misattribute another
+      // user's retailer/order payload on a shared phone.
+      migrate: (persisted: any) => persisted,
+      partialize: (s) => ({ clientId: s.clientId, items: s.items }),
+    },
+  ),
+);
+
+// Attendance is a PERSON-level action: the server keys it on user_id + date and
+// only stores `firm` as a label, so it must not be blocked when the user is
+// viewing "All Firms". Every other write targets firm-scoped records and does
+// need a specific firm.
+export const FIRM_OPTIONAL_ENTITIES = new Set(['attendance_check_in', 'attendance_check_out']);
+export function writeNeedsFirm(entityType: string): boolean { return !FIRM_OPTIONAL_ENTITIES.has(entityType); }
+
+// Convenience used by every mobile write screen. Enqueues then, if online,
+// flushes immediately so the user gets an instant result. Returns the item's
+// final status + any created reference (e.g. order number).
+//
+// Nobody waits on the network for long (owner, 11 Oct 2026: "the app is very
+// laggy when sending to cloud -- do that at the back, don't make someone
+// wait"). The write is saved on the phone first; if the server answers within
+// `waitMs` the caller gets that answer, otherwise it gets "pending" and the
+// send carries on in the background (the outbox shows it until it lands).
+export async function submitWrite(input: { entityType: string; payload: any; firm: string; label: string; waitMs?: number }): Promise<{ queued: boolean; status: OutboxStatus; key?: string; resultRef?: string; result?: any; error?: string }> {
+  if (!useAuth.getState().user) return { queued: false, status: 'failed', error: 'Sign in before saving.' };
+  if (writeNeedsFirm(input.entityType) && (!input.firm || input.firm === '__combined__')) {
+    return { queued: false, status: 'failed', error: 'Select a specific firm before saving.' };
+  }
+  const { waitMs = SUBMIT_WAIT_MS, ...entry } = input;
+  const item = useOutbox.getState().enqueue(entry);
+  if (!navigator.onLine) return { queued: true, status: 'pending', key: item.key };
+  const sending = useOutbox.getState().flush();
+  await Promise.race([sending, new Promise((done) => setTimeout(done, waitMs))]);
+  const after = useOutbox.getState().items.find((i) => i.key === item.key);
+  const settled = after && after.status !== 'pending' && after.status !== 'syncing';
+  if (!settled) return { queued: true, status: 'pending', key: item.key };
+  return { queued: false, status: after.status, key: item.key, resultRef: after.resultRef, result: after.result, error: after.error };
+}
+const SUBMIT_WAIT_MS = 2500;
+let flushAgain = false;
+
+// Background sync, wired once from MobileApp mount. Queued writes used to be
+// sent only when the browser fired 'online' or the salesman saved something
+// new, so a send that died on a weak connection sat there until someone
+// tapped sync, again and again (owner, 28 Sep 2026). Now the queue is sent:
+//   - when the app opens and whenever it comes back to the screen,
+//   - when the network returns or a different person signs in,
+//   - every 30 s while anything is waiting, doubling up to 5 min while the
+//     network keeps failing, and back to 30 s once something gets through.
+const AUTO_SYNC_BASE_MS = 30_000;
+const AUTO_SYNC_MAX_MS = 5 * 60_000;
+let wired = false;
+let timer: ReturnType<typeof setTimeout> | null = null;
+let delay = AUTO_SYNC_BASE_MS;
+
+async function autoSync() {
+  if (timer) { clearTimeout(timer); timer = null; }
+  const store = useOutbox.getState();
+  try {
+    if (navigator.onLine && currentUserId() !== null) {
+      store.requeueRetriable();
+      if (store.pendingCount() > 0) {
+        const before = store.pendingCount();
+        const result = await store.flush();
+        delay = result.pending > 0 && result.pending >= before ? Math.min(delay * 2, AUTO_SYNC_MAX_MS) : AUTO_SYNC_BASE_MS;
+      } else {
+        delay = AUTO_SYNC_BASE_MS;
+      }
+    }
+  } finally {
+    if (typeof window !== 'undefined') timer = setTimeout(autoSync, delay);
+  }
+}
+
+// Send now (resetting the back-off), for moments that make a send likely to work.
+export function syncSoon() {
+  delay = AUTO_SYNC_BASE_MS;
+  void autoSync();
+}
+
+export function wireConnectivity() {
+  if (wired || typeof window === 'undefined') return;
+  wired = true;
+  window.addEventListener('online', () => { useOutbox.getState().setOnline(true); syncSoon(); });
+  window.addEventListener('offline', () => useOutbox.getState().setOnline(false));
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') syncSoon(); });
+  window.addEventListener('focus', () => syncSoon());
+  useAuth.subscribe((state, previous) => { if (state.user?.id && state.user.id !== previous.user?.id) syncSoon(); });
+  // The queue is read back from encrypted storage a moment after the app
+  // opens; a send before that would find it empty and wait a full cycle.
+  if (useOutbox.persist.hasHydrated()) syncSoon();
+  else useOutbox.persist.onFinishHydration(() => syncSoon());
+}

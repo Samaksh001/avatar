@@ -1,0 +1,47 @@
+import http from 'http';
+import express from 'express';
+import { countRequest, installSpeedLog, routeKey, speedSummary, timings } from './speedLog.mjs';
+
+let passed = 0; let failed = 0;
+const check = (name, ok, got) => { if (ok) { passed++; console.log(`  ok   ${name}`); } else { failed++; console.log(`  FAIL ${name} -> ${JSON.stringify(got)}`); } };
+const near = (got, want) => got >= want * 0.99 && got <= want * 1.11;
+const H = 3600_000;
+const now = Date.UTC(2026, 11, 26, 6, 30);
+
+check('nothing counted yet: no made-up figure', timings({ now }).all === null, timings({ now }));
+for (let i = 1; i <= 1000; i++) countRequest('GET /api/a', i, now);
+let a = timings({ now }).routes.find((r) => r.route === 'GET /api/a');
+check('p50, p95 and p99 are within a tenth of the true ones', near(a.p50Ms, 500) && near(a.p95Ms, 950) && near(a.p99Ms, 990), a);
+check('the worst is exact and nothing is above it', a.worstMs === 1000 && a.p99Ms <= 1000, a);
+for (let i = 0; i < 3; i++) countRequest('GET /api/rare', 9000, now);
+check('three requests give no p95 of their own, but count in the total', !timings({ now }).routes.some((r) => r.route === 'GET /api/rare') && timings({ now }).all.count === 1003, timings({ now }).all);
+for (let i = 0; i < 10; i++) countRequest('GET /api/b', 4000, now - 5 * H);
+check('the slowest route comes first', timings({ now }).routes[0].route === 'GET /api/b', timings({ now }).routes);
+check('asking for one hour leaves older ones out', !timings({ now, hours: 1 }).routes.some((r) => r.route === 'GET /api/b'));
+countRequest('GET /api/a', 5, now + 30 * H);
+check('after a day the old counts are gone', timings({ now: now + 30 * H }).all.count === 1, timings({ now: now + 30 * H }).all);
+for (let i = 0; i < 900; i++) countRequest(`GET /api/x${i}`, 5, now + 60 * H);
+check('made-up addresses cannot fill the memory', timings({ now: now + 60 * H, fewest: 1 }).routes.length === 60 && timings({ now: now + 60 * H, fewest: 100 }).routes[0].route === 'other', null);
+countRequest('GET /api/long', 10 ** 7, now + 60 * H); countRequest('GET /api/zero', 0, now + 60 * H);
+check('an endless and an instant request do not break it', timings({ now: now + 60 * H }).all.worstMs === 10 ** 7);
+check('ids in the address are folded', routeKey('/api/orders/123?x=1') === '/api/orders/:n');
+
+const app = express();
+installSpeedLog(app);
+app.get('/api/hello/:id', (_req, res) => res.json({ ok: true }));
+app.get('/page', (_req, res) => res.send('x'));
+const server = http.createServer(app).listen(0, '127.0.0.1');
+await new Promise((r) => server.once('listening', r));
+const base = `http://127.0.0.1:${server.address().port}`;
+for (let i = 0; i < 6; i++) await (await fetch(`${base}/api/hello/${i}`)).json();
+await (await fetch(`${base}/page`)).text();
+const s = speedSummary({ hours: 1 });
+const served = s.timings.routes.filter((r) => r.route !== 'other'); 
+check('six quick answers are one route with six counts', served.length === 1 && served[0].route === 'GET /api/hello/:n' && served[0].count === 6, s.timings);
+check('the summary keeps everything it had', ['ok', 'hours', 'slowRequests', 'stalls', 'worstStallMs', 'routes', 'lastStalls'].every((k) => k in s) && s.slowRequests === 0, Object.keys(s));
+server.close();
+const t = process.hrtime.bigint(); for (let i = 0; i < 100000; i++) countRequest('GET /api/a', i % 700);
+const each = Number(process.hrtime.bigint() - t) / 1e5;
+check('counting one request costs far under a tenth of a millisecond', each < 50000, each);
+console.log(`speedLog: ${passed} passed, ${failed} failed (${Math.round(each)} ns per request)`);
+process.exit(failed ? 1 : 0);

@@ -1,0 +1,291 @@
+// Frozen copy of src/mobile/offline/db.ts as in the phone app live on 9 Dec 2026 (ph101, commit 1388c9c).
+// Read only by phoneUpdate.test.mjs, to prove an update and a rollback lose nothing. Do not edit.
+// Encrypted IndexedDB core (Workstream 2.2). Two concerns live here:
+//   1. A generic encrypted key/value store used as zustand's `persist` storage
+//      engine for the offline outbox (see outbox.ts) — this is what lets the
+//      outbox hold binary photo attachments and survive a real app restart
+//      without ever touching localStorage.
+//   2. A "read pack" object store for the offline WORKING SET (assigned
+//      retailers, product catalog, own orders/tasks/promises/etc.) with a
+//      retention policy and a visible "offline as of" freshness timestamp.
+//
+// Encryption model (honest about its limits): every value is encrypted with
+// AES-GCM using a key derived from the CURRENT SESSION TOKEN via HKDF. The key
+// lives only in memory (a module-level variable), never persisted — so the
+// ciphertext sitting in IndexedDB is useless without an active, authenticated
+// session in this browser tab. This is "encrypted at rest" in the sense that
+// matters for a lost/stolen device with the browser closed (ciphertext, no
+// key) — it is NOT protection against a live, unlocked, already-logged-in
+// device, which no client-side scheme can fully solve. That's the honest
+// threat model for a browser-based PWA with no OS keychain access.
+
+const DB_NAME = 'avatar-mobile-offline';
+const DB_VERSION = 1;
+const KV_STORE = 'kv'; // generic encrypted key/value (outbox persistence)
+const PACK_STORE = 'packs'; // read-only offline working-set cache
+const META_STORE = 'meta'; // freshness timestamps, schema version, size accounting
+
+let dbPromise: Promise<IDBDatabase> | null = null;
+
+function openDb(): Promise<IDBDatabase> {
+  if (dbPromise) return dbPromise;
+  dbPromise = new Promise((resolve, reject) => {
+    if (typeof indexedDB === 'undefined') { reject(new Error('IndexedDB is not available in this browser.')); return; }
+    const req = indexedDB.open(DB_NAME, DB_VERSION);
+    req.onupgradeneeded = (event) => {
+      const db = req.result;
+      // Versioned schema migration: each store is created idempotently, and a
+      // future DB_VERSION bump gets its own `if (event.oldVersion < N)` branch
+      // here rather than a destructive drop-and-recreate.
+      if (event.oldVersion < 1) {
+        if (!db.objectStoreNames.contains(KV_STORE)) db.createObjectStore(KV_STORE);
+        if (!db.objectStoreNames.contains(PACK_STORE)) {
+          const packs = db.createObjectStore(PACK_STORE, { keyPath: 'cacheKey' });
+          packs.createIndex('byOwner', 'ownerUserId');
+          packs.createIndex('byOwnerAndKind', ['ownerUserId', 'kind']);
+        }
+        if (!db.objectStoreNames.contains(META_STORE)) db.createObjectStore(META_STORE);
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error || new Error('Failed to open offline database'));
+  });
+  return dbPromise;
+}
+
+// ---- Encryption --------------------------------------------------------
+// The key is derived fresh from the current session token each time it's
+// needed and cached in memory only for the lifetime of that token — logging
+// out (or the token changing) invalidates the cached key immediately.
+let cachedKey: { forToken: string; key: CryptoKey } | null = null;
+
+async function deriveKey(token: string): Promise<CryptoKey> {
+  if (cachedKey && cachedKey.forToken === token) return cachedKey.key;
+  const enc = new TextEncoder();
+  const material = await crypto.subtle.importKey('raw', enc.encode(token), 'HKDF', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey(
+    { name: 'HKDF', hash: 'SHA-256', salt: enc.encode('avatar-mobile-offline-v1'), info: enc.encode('outbox-and-packs') },
+    material,
+    { name: 'AES-GCM', length: 256 },
+    false,
+    ['encrypt', 'decrypt'],
+  );
+  cachedKey = { forToken: token, key };
+  return key;
+}
+
+export function clearEncryptionKey() { cachedKey = null; }
+
+async function encrypt(token: string, plaintext: string): Promise<{ iv: number[]; data: number[] }> {
+  const key = await deriveKey(token);
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const enc = new TextEncoder();
+  const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, enc.encode(plaintext));
+  return { iv: Array.from(iv), data: Array.from(new Uint8Array(cipher)) };
+}
+
+async function decrypt(token: string, blob: { iv: number[]; data: number[] }): Promise<string> {
+  const key = await deriveKey(token);
+  const iv = new Uint8Array(blob.iv);
+  const cipherBytes = new Uint8Array(blob.data);
+  const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, cipherBytes);
+  return new TextDecoder().decode(plain);
+}
+
+function currentToken(): string | null {
+  try { return localStorage.getItem('avatar-bi-token'); } catch { return null; }
+}
+
+// ---- Generic encrypted KV store (used by zustand's persist for the outbox) -
+export const encryptedKvStorage = {
+  async getItem(name: string): Promise<string | null> {
+    const token = currentToken();
+    if (!token) return null;
+    try {
+      const db = await openDb();
+      const blob = await new Promise<any>((resolve, reject) => {
+        const tx = db.transaction(KV_STORE, 'readonly');
+        const req = tx.objectStore(KV_STORE).get(name);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+      if (!blob) return null;
+      return await decrypt(token, blob);
+    } catch {
+      // A different user's ciphertext (wrong key) or corrupt data — treat as
+      // absent rather than throwing, so the app boots into a fresh state
+      // instead of crashing on a stale/foreign encrypted blob.
+      return null;
+    }
+  },
+  async setItem(name: string, value: string): Promise<void> {
+    const token = currentToken();
+    if (!token) return;
+    const db = await openDb();
+    const encrypted = await encrypt(token, value);
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction(KV_STORE, 'readwrite');
+      tx.objectStore(KV_STORE).put(encrypted, name);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  },
+  async removeItem(name: string): Promise<void> {
+    const db = await openDb();
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction(KV_STORE, 'readwrite');
+      tx.objectStore(KV_STORE).delete(name);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  },
+};
+
+// ---- Read-pack cache (the offline "working set") --------------------------
+// Every row is tagged with ownerUserId + firm + role at write time, so a firm
+// switch or a different user logging in on the same device can never surface
+// another identity's cached rows — reads are always filtered, never trusted
+// bare off the store.
+export type PackKind =
+  | 'retailers' | 'products' | 'prices' | 'myOrders' | 'myTasks'
+  | 'schemeNotices' | 'shortages' | 'promises' | 'notifications'
+  | 'pickCatalogue' | 'pickRates'; // Pick products on the order screen (pickCatalogue.ts)
+
+export interface PackEntry<T = any> {
+  cacheKey: string; // `${ownerUserId}:${firm}:${kind}`
+  ownerUserId: number;
+  firm: string;
+  kind: PackKind;
+  data: T;
+  cachedAt: string; // ISO — the "offline as of" timestamp shown in the UI
+  role: string;
+}
+
+function packKey(ownerUserId: number, firm: string, kind: PackKind): string {
+  return `${ownerUserId}:${firm}:${kind}`;
+}
+
+export async function writePack(entry: Omit<PackEntry, 'cacheKey' | 'cachedAt'>): Promise<void> {
+  // Never persist an "All Firms" aggregate — the spec's "no Admin/Accountant
+  // all-company data cached on a shared field device by default" rule.
+  if (!entry.firm || entry.firm === '__combined__') return;
+  const db = await openDb();
+  const record: PackEntry = { ...entry, cacheKey: packKey(entry.ownerUserId, entry.firm, entry.kind), cachedAt: new Date().toISOString() };
+  await new Promise<void>((resolve, reject) => {
+    const tx = db.transaction(PACK_STORE, 'readwrite');
+    tx.objectStore(PACK_STORE).put(record);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+  await pruneToRetentionBudget();
+}
+
+export async function readPack<T = any>(ownerUserId: number, firm: string, kind: PackKind): Promise<PackEntry<T> | null> {
+  if (!firm || firm === '__combined__') return null;
+  const db = await openDb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(PACK_STORE, 'readonly');
+    const req = tx.objectStore(PACK_STORE).get(packKey(ownerUserId, firm, kind));
+    req.onsuccess = () => resolve(req.result || null);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+// Retention policy: keep at most MAX_PACK_ENTRIES rows total (across all
+// firms/kinds for the CURRENT owner — other owners' leftover rows are swept
+// separately by clearAllForOtherUsers), evicting the oldest first. This is a
+// row-count budget rather than a byte-size one because IndexedDB doesn't
+// expose per-entry size cheaply; it keeps the store bounded regardless.
+const MAX_PACK_ENTRIES_PER_USER = 40;
+
+async function pruneToRetentionBudget(): Promise<void> {
+  const token = currentToken();
+  if (!token) return;
+  const db = await openDb();
+  const all: PackEntry[] = await new Promise((resolve, reject) => {
+    const tx = db.transaction(PACK_STORE, 'readonly');
+    const req = tx.objectStore(PACK_STORE).getAll();
+    req.onsuccess = () => resolve(req.result || []);
+    req.onerror = () => reject(req.error);
+  });
+  const byOwner = new Map<number, PackEntry[]>();
+  for (const row of all) { const list = byOwner.get(row.ownerUserId) || []; list.push(row); byOwner.set(row.ownerUserId, list); }
+  const toDelete: string[] = [];
+  for (const rows of byOwner.values()) {
+    if (rows.length <= MAX_PACK_ENTRIES_PER_USER) continue;
+    rows.sort((a, b) => a.cachedAt.localeCompare(b.cachedAt));
+    toDelete.push(...rows.slice(0, rows.length - MAX_PACK_ENTRIES_PER_USER).map((r) => r.cacheKey));
+  }
+  if (!toDelete.length) return;
+  await new Promise<void>((resolve, reject) => {
+    const tx = db.transaction(PACK_STORE, 'readwrite');
+    const store = tx.objectStore(PACK_STORE);
+    toDelete.forEach((key) => store.delete(key));
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+// Firm switch must never leak the previous firm's cached rows into a screen
+// that only checks "do I have SOME cache for this kind" — callers always pass
+// the CURRENT firm into readPack, so a stale different-firm row simply won't
+// match the key and is invisible. This function additionally reclaims space
+// by dropping rows for firms other than the one passed in, for one user.
+export async function clearPacksForOtherFirms(ownerUserId: number, keepFirm: string): Promise<void> {
+  const db = await openDb();
+  const all: PackEntry[] = await new Promise((resolve, reject) => {
+    const tx = db.transaction(PACK_STORE, 'readonly');
+    const idx = tx.objectStore(PACK_STORE).index('byOwner');
+    const req = idx.getAll(ownerUserId);
+    req.onsuccess = () => resolve(req.result || []);
+    req.onerror = () => reject(req.error);
+  });
+  const stale = all.filter((r) => r.firm !== keepFirm).map((r) => r.cacheKey);
+  if (!stale.length) return;
+  await new Promise<void>((resolve, reject) => {
+    const tx = db.transaction(PACK_STORE, 'readwrite');
+    const store = tx.objectStore(PACK_STORE);
+    stale.forEach((key) => store.delete(key));
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+// Logout clears EVERYTHING for the signed-out user: the read packs (plain,
+// unencrypted-by-design keys since only ciphertext is stored) and drops the
+// in-memory encryption key so the KV store's ciphertext becomes permanently
+// unreadable on this device unless the same user logs back in (the key is
+// re-derived from their new session token, which differs from the old one).
+export async function clearOfflineDataForUser(ownerUserId: number): Promise<void> {
+  clearEncryptionKey();
+  try {
+    const db = await openDb();
+    const all: PackEntry[] = await new Promise((resolve, reject) => {
+      const tx = db.transaction(PACK_STORE, 'readonly');
+      const idx = tx.objectStore(PACK_STORE).index('byOwner');
+      const req = idx.getAll(ownerUserId);
+      req.onsuccess = () => resolve(req.result || []);
+      req.onerror = () => reject(req.error);
+    });
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction(PACK_STORE, 'readwrite');
+      const store = tx.objectStore(PACK_STORE);
+      all.forEach((r) => store.delete(r.cacheKey));
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  } catch { /* best-effort — the key is already cleared, which is what matters most */ }
+  // The KV store (outbox) is keyed by a single zustand persist name shared
+  // across users; wipe it too on logout — any still-pending offline writes
+  // must already have been surfaced to the user via the Conflict Center
+  // before they log out (the UI warns; see MobileApp's logout guard).
+  try { await encryptedKvStorage.removeItem('avatar-mobile-outbox'); } catch { /* best-effort */ }
+}
+
+export async function offlineDbSizeEstimate(): Promise<{ usageMb: number | null; quotaMb: number | null }> {
+  if (!navigator.storage?.estimate) return { usageMb: null, quotaMb: null };
+  try {
+    const { usage, quota } = await navigator.storage.estimate();
+    return { usageMb: usage != null ? Math.round((usage / 1024 / 1024) * 10) / 10 : null, quotaMb: quota != null ? Math.round((quota / 1024 / 1024) * 10) / 10 : null };
+  } catch { return { usageMb: null, quotaMb: null }; }
+}
