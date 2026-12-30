@@ -15,7 +15,7 @@ function company(firm, dates, ledgers) {
 }
 const now = new Date('2026-09-18T06:00:00Z');
 
-const oldAlpha = company('Alpha Electricals 25-26', ['20250401', '20260912', '20261231'], [
+const oldAlpha = company('Alpha Electricals 25-26', ['20250401', '20260912', '20991231'], [
   ...alphaLedgers, { name: 'Retailer 1 Old Only' },
 ]);
 const newAlpha = company('Alpha Electricals 26-27', ['20260401', '20260917'], [...alphaLedgers, { name: 'Retailer 11' }]);

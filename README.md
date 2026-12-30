@@ -136,7 +136,7 @@ This is a first public release. Tell us what breaks.
 |---|---|
 | Reading from a real TallyPrime | Yes, on a test company holding real books: over 8,000 bills, and thousands of ledgers and stock items. The number of bills of every type matched Tally, and so did the balance of every shop and supplier. The first copy took 25 minutes, the next one a minute |
 | Writing an approved order into Tally | In this version, against a pretend Tally only: nothing before approval, exactly once after it. Try it on a copy of your company first |
-| The app and loyalty | 248 app test files and 31 loyalty test files, and the pages opened in a real browser with made-up books |
+| The app and loyalty | 248 app test files (`npm test`) and 31 loyalty test files, and the pages opened in a real browser with made-up books |
 | Windows setup file | Install, update, undo of a bad update, and removal on one Windows 10 PC. It is not signed, so Windows shows a warning |
 | AI on your own computer | One short try with Ollama: it read a made-up order line in mixed Hindi and English correctly |
 | WhatsApp, online AI, SMS, online payments and cash-outs | Not yet tried in this version with real accounts |

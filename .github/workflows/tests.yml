@@ -1,0 +1,45 @@
+name: Tests
+on:
+  push:
+    branches: [main, ci-check]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  app:
+    name: App and loyalty
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx tsc -b
+      - run: npm run build
+      - run: npm test
+      - run: npm test
+        working-directory: loyalty
+  sync:
+    name: Avatar Sync
+    runs-on: windows-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: sync
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: sync/package-lock.json
+      - run: npm ci
+      - run: npm run rebuild:native
+      - run: npm run build
+      - run: npm test

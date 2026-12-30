@@ -5,7 +5,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 
 const REPO = path.resolve(import.meta.dirname, '..', '..');
-const TEST_ROOT = path.resolve(process.env.AVATAR_PHONE_API_TEST_ROOT || path.join(REPO, 'test-data-roots', 'phone-api-tests'));
+const TEST_ROOT = path.resolve(process.env.AVATAR_PHONE_API_TEST_ROOT || process.env.AVATAR_TEST_DATA_ROOT || path.join(REPO, 'test-data-roots', 'phone-api-tests'));
 const ALLOWED_PARENT = path.join(REPO, 'test-data-roots') + path.sep;
 if (!TEST_ROOT.toLowerCase().startsWith(ALLOWED_PARENT.toLowerCase()) || TEST_ROOT.toLowerCase() === path.join(REPO, 'data').toLowerCase()) {
   throw new Error(`REFUSING TO RUN: test data root ${TEST_ROOT} is not inside ${ALLOWED_PARENT}`);

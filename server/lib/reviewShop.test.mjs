@@ -59,7 +59,7 @@ const [a, exp, sig] = token.split('.');
 check('longer life refused', (await call('GET', '/me', { token: `${a}.${Number(exp) + 1}.${sig}` })).status === 401);
 check('no token = sign in', (await call('GET', '/me')).status === 401);
 check('a real-looking token is not the demo', (await call('GET', '/me', { token: 'abcdef' })).status === 401);
-check('no account row was made', listAccounts().length === 0, listAccounts());
+check('no account row was made', !listAccounts().some((a) => a.login === 'play.review'), listAccounts());
 fs.writeFileSync(REVIEW_FILE, JSON.stringify(makeReviewShop('play.review', PW)));
 check('a new password ends old sessions', (await call('GET', '/me', { token })).status === 401);
 fs.rmSync(REVIEW_FILE);

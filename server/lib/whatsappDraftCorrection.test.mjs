@@ -1,6 +1,7 @@
 import { approveOrderDraft, correctOrderDraftLine } from './whatsappConnect.mjs';
 import { addOrderDraft, getOrderDraft } from './whatsappStore.mjs';
 import { openMetaDb } from './metaDb.mjs';
+import { getManualTrainingContext } from './aiOrderWriterCore.mjs';
 import { resolveWarehouses } from './warehouse.mjs';
 
 const TAG = 'WA-DRAFT-CORRECTION-TEST';
@@ -12,6 +13,7 @@ function check(name, cond, detail) {
 }
 
 const db = openMetaDb();
+getManualTrainingContext(); // makes the tables for learned names, which a new set of books does not have yet
 
 const wh = resolveWarehouses('__combined__').find((w) => w.stockSummary?.length);
 const realItem = wh?.stockSummary?.[0];

@@ -23,7 +23,8 @@ const TEST_ROOT = path.join(ROOT, 'test-data-roots', `write-tests-${ts()}`);
 fs.mkdirSync(TEST_ROOT, { recursive: true });
 
 // The tests run on a copy of the made-up books, never on a real company's.
-const SOURCE = path.join(LIVE_DATA_ROOT, 'demo');
+// npm test builds a fresh set and names it in AVATAR_TEST_BOOKS.
+const SOURCE = process.env.AVATAR_TEST_BOOKS || path.join(LIVE_DATA_ROOT, 'demo');
 const srcDbPath = path.join(SOURCE, 'avatar_meta.db');
 if (!fs.existsSync(srcDbPath)) {
   console.error('The made-up books are not there yet. Run: npm run demo:data');

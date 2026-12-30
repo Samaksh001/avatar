@@ -24,7 +24,7 @@ test('a login id already used is refused, never handed to another shop', () => {
   const again = Portal.createAccount({ login: 'city.shop', password: 'other-pass', firm: FIRM, ledgerName: 'Other Shop', findLedger });
   assert.equal(again.status, 409);
   assert.equal(again.suggestion, 'city.shop2');
-  const one = Portal.listAccounts();
+  const one = Portal.listAccounts().filter((a) => a.firm === FIRM); // the made-up books have a shop login of their own
   assert.equal(one.length, 1);
   assert.equal(one[0].ledger_name, 'City Shop');
 });
