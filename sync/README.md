@@ -2,7 +2,7 @@
 
 Avatar Sync copies your Tally books to Avatar, so your team can see sales, dues, bills and stock without opening Tally.
 
-- It only reads from Tally. It writes one thing, and only if you switch it on: orders that someone has approved in Avatar.
+- It only reads from Tally. It writes one thing, and only if you switch it on: approved orders.
 - It asks Tally for one thing at a time, and for less during your office hours.
 - It never closes or restarts Tally.
 - Your books stay on your own computer.
@@ -20,6 +20,8 @@ LIMIT 10;
 ```
 
 The main tables are `ledgers`, `stock_items`, `vouchers`, `voucher_items`, `voucher_ledger_entries`, `bill_references`, `sales_orders` and `price_levels`. All of them are in [`src/main/db/migrations.ts`](src/main/db/migrations.ts).
+
+[Every feature of Avatar Sync, big and small](../docs/FEATURES.md#avatar-sync)
 
 ## Start
 
@@ -55,7 +57,7 @@ Already logged in? Press **Look again** or **Check Tally** and it goes on at onc
 
 ## Send approved orders to Tally
 
-This is off at first. Tick **Send approved orders to Tally** to use it. An order goes in only after someone approves it in Avatar, as an optional sales order, and only once.
+This is off at first. Tick **Send approved orders to Tally** to use it. Avatar sends an order only after someone approves it. It goes in as an optional sales order, and a repeat of the same order is refused. The Advanced screen can also make and send one by hand, after asking you to confirm.
 
 Avatar finds your company's own sales order voucher type. If you have several, write the name you want in Avatar under **Company settings**, and only that one is used.
 
