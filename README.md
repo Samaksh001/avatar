@@ -4,7 +4,7 @@
 
 Avatar is a free, open-source business app for Indian wholesalers and distributors who keep their books in Tally. Orders, dispatch, dues, stock, service, replacements, a retailer app and electrician loyalty, all working from your own Tally books.
 
-It was first built for a private distribution company, where it was tested on real books and works in daily use. This is the clean public version: every company, shop, phone number and rupee you see here is made up.
+I first built it for my own electrical goods distribution business, where it runs on our real Tally books. Some screens still show that trade. **[Read how it began and how my business uses it](docs/STORY.md).** This is the clean public version: every company, shop, phone number and rupee you see here is made up.
 
 **[See every feature, big and small](docs/FEATURES.md)** (about 550 of them)
 
@@ -122,9 +122,11 @@ Follow [INSTALL.md](INSTALL.md). There is a [Windows setup file to download](htt
 
 **Control > Company settings**: app name, logo, colour, firm names, own brand, Tally voucher names, credit days, service rules, menu words and role names.
 
+Some customisations come from the business it was first made for. [They are listed here](docs/STORY.md#customisations-you-may-notice).
+
 ## What has been tested, and what has not
 
-**In the private company it was made for:** the original app is in daily use. It reads the company's real Tally books, puts approved orders into Tally and works with WhatsApp.
+**In the business it was made for:** the original app reads our real Tally books through the day, has put approved orders into Tally and answers on WhatsApp. Some parts are used much more than others, and [the story page](docs/STORY.md) says which.
 
 **In this public version:** private details and keys were taken out, logins were tightened and a new setup file was made, so it was tested again. This table covers only this version.
 
