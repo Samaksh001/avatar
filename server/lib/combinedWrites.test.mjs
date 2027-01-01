@@ -140,7 +140,7 @@ const ATTEMPTS = [
 
 const child = spawn(process.execPath, [path.join(repoRoot, 'server', 'index.mjs')], {
   cwd: repoRoot,
-  env: { ...process.env, PORT: String(PORT), NODE_ENV: 'test', AVATAR_TEST_DATA_ROOT: tmpRoot, AVATAR_DATA_ROOT: tmpRoot },
+  env: { ...process.env, PORT: String(PORT), NODE_ENV: 'test', AVATAR_FIRST_ADMIN_USER: 'admin', AVATAR_FIRST_ADMIN_PASSWORD: 'admin123', AVATAR_TEST_DATA_ROOT: tmpRoot, AVATAR_DATA_ROOT: tmpRoot },
   stdio: ['ignore', 'pipe', 'pipe'],
 });
 

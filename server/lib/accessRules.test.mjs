@@ -6,6 +6,10 @@ import path from 'node:path';
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'avatar-access-'));
 process.env.AVATAR_DATA_ROOT = root;
 process.env.AVATAR_SECRET_KEY = 'made-up-key-for-this-test';
+// The first-run seed no longer ships admin / admin123; this test checks the
+// "first password" flag, so it asks the seed for that known pair explicitly.
+process.env.AVATAR_FIRST_ADMIN_USER = 'admin';
+process.env.AVATAR_FIRST_ADMIN_PASSWORD = 'admin123';
 const { userSaveRefusal, loginRefusal, realCompanies } = await import('./userSaveRules.mjs');
 const RateLimit = await import('./rateLimit.mjs');
 const Iam = await import('./iamStore.mjs');

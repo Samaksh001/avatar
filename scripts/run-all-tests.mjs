@@ -40,6 +40,10 @@ const env = {
   AVATAR_ORDER_AI: '0',
   OLLAMA_URL: 'http://127.0.0.1:9',
   CODEX_HOME: path.join(books, 'no-codex'),
+  // Production no longer seeds a built-in admin / admin123; the tests pin that
+  // known first-run pair so the "first password" and sign-in paths stay testable.
+  AVATAR_FIRST_ADMIN_USER: 'admin',
+  AVATAR_FIRST_ADMIN_PASSWORD: 'admin123',
 };
 
 console.log('Making the made-up books...');
