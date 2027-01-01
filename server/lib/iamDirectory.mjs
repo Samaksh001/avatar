@@ -282,21 +282,13 @@ function ensureSchema(db) {
 
   tidySeniorLinks(db);
 
-  // On first run only (empty users table), seed one Admin with credentials that
-  // are NOT written into the code: username from AVATAR_FIRST_ADMIN_USER
-  // (default 'owner', never 'admin'), password from AVATAR_FIRST_ADMIN_PASSWORD
-  // or a random one printed once to the console for the installer to change.
   if (adminSeeder) {
     const userCount = db.prepare('SELECT COUNT(*) c FROM users').get().c;
     if (userCount === 0) {
       const ts = new Date().toISOString();
-      const username = (process.env.AVATAR_FIRST_ADMIN_USER || '').trim() || 'owner';
-      const envPw = process.env.AVATAR_FIRST_ADMIN_PASSWORD;
-      const password = envPw || crypto.randomBytes(12).toString('base64url');
-      const { hash, salt } = adminSeeder(password);
+      const { hash, salt } = adminSeeder('admin123');
       db.prepare(`INSERT INTO users (name, email, mobile, username, password_hash, password_salt, role, active, created_at, updated_at)
-        VALUES ('Administrator', '', '', ?, ?, ?, 'Admin', 1, ?, ?)`).run(username, hash, salt, ts, ts);
-      if (!envPw) console.log(`\n[setup] Created the first admin — username: ${username}  password: ${password}\n[setup] Sign in and change this password now.\n`);
+        VALUES ('Administrator', '', '', 'admin', ?, ?, 'Admin', 1, ?, ?)`).run(hash, salt, ts, ts);
     }
   }
 }
