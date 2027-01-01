@@ -292,7 +292,7 @@ Collections.configureCollectionVoiceStarter(VoiceCalls.start);
 const app = express();
 const booksWarm = createBooksWarm({ file: path.join(DATA_ROOT, "books-warm.json") });
 app.use(trackRequests); 
-applySecurityHeaders(app);
+applySecurityHeaders(app, { distPath: path.join(__dirname, '..', 'dist') });
 app.use('/api', PlainErrors.plainAnswers);
 app.get('/api/books-status', (req, res) => { res.set('Cache-Control', 'no-store'); res.json(booksWarm.status()); });
 SpeedLog.installSpeedLog(app, { dataRoot: DATA_ROOT });

@@ -21,7 +21,7 @@ export function BooksLoadingNote({ className = '' }: { className?: string }) {
   if (!s?.loading) return null;
   return (
     <div role="status" className={`rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900 ${className}`}>
-      {s.words || 'The books are loading after a restart. Ready in a few minutes.'}
+      {s.words || 'The books are loading. Ready in a few minutes.'}
     </div>
   );
 }

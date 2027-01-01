@@ -4,6 +4,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { DEFAULT_PROFILE, brandText, profile, publicProfile } from './companyProfile.mjs';
+import { allowScriptsIn } from './securityHeaders.mjs';
 
 const html = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const accentOf = (p) => p.app.accent || '#7a4788';
@@ -66,11 +67,12 @@ export function brandIndex(page, p = profile()) {
 /** Serves the start files with the company's own look. Put it before the static files. */
 export function brandPages(dist) {
   const read = (f) => fs.readFileSync(path.join(dist, f), 'utf8');
-  const sendIndex = (res) => res.set('Cache-Control', 'no-cache').type('html').send(brandIndex(read('index.html')));
+  const sendPage = (res, page) => { allowScriptsIn(res, page); res.set('Cache-Control', 'no-cache').type('html').send(page); };
+  const sendIndex = (res) => sendPage(res, brandIndex(read('index.html')));
   const attach = (app) => {
     app.get(['/', '/index.html'], (_req, res) => sendIndex(res));
     app.get(['/manifest.webmanifest', '/manifest-shop.webmanifest'], (req, res) => res.set('Cache-Control', 'no-cache').type('application/manifest+json').send(JSON.stringify(brandManifest(JSON.parse(read(req.path.slice(1)))))));
-    app.get('/offline.html', (_req, res) => res.set('Cache-Control', 'no-cache').type('html').send(read('offline.html').replace(/Avatar(?: Sales OS)?/g, () => html(profile().app.name)).replace(/#2748e8/g, accentOf(profile()))));
+    app.get('/offline.html', (_req, res) => sendPage(res, read('offline.html').replace(/Avatar(?: Sales OS)?/g, () => html(profile().app.name)).replace(/#2748e8/g, accentOf(profile()))));
   };
   return { attach, sendIndex };
 }

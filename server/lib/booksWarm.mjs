@@ -18,11 +18,11 @@ export function createBooksWarm({ file = null, now = () => Date.now() } = {}) {
       }
     },
     status() {
-      if (!state.loading) return { loading: false, ready: state.done, total: state.total, minutesLeft: 0, words: '' };
+      if (!state.loading) return { loading: false, minutesLeft: 0, words: '' };
       const elapsed = now() - state.startedAt;
       const minutesLeft = last ? Math.max(1, Math.ceil((last - elapsed) / 60_000)) : null;
-      const words = `The books are loading after a restart (${state.done} of ${state.total} companies ready). ${minutesLeft ? `Ready in about ${minutesLeft} min.` : 'Ready in a few minutes.'} You can sign in now; figures show when they are ready.`;
-      return { loading: true, ready: state.done, total: state.total, minutesLeft, words };
+      const words = `The books are loading. ${minutesLeft ? `Ready in about ${minutesLeft} min.` : 'Ready in a few minutes.'} You can sign in now; figures show when they are ready.`;
+      return { loading: true, minutesLeft, words };
     },
   };
 }

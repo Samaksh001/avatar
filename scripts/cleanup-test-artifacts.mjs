@@ -27,7 +27,9 @@ export function findOld({ keep = 2, maxAgeHours = 6, dir = TEST_ROOTS_DIR } = {}
   if (!fs.existsSync(dir)) return [];
   return fs.readdirSync(dir, { withFileTypes: true })
     .filter((e) => e.isDirectory() && fs.existsSync(path.join(dir, e.name, MARKER)))
-    .map((e) => ({ path: path.join(dir, e.name), at: fs.statSync(path.join(dir, e.name, MARKER)).mtimeMs }))
+    // A test running beside this one may remove its folder at any moment.
+    .map((e) => ({ path: path.join(dir, e.name), at: fs.statSync(path.join(dir, e.name, MARKER), { throwIfNoEntry: false })?.mtimeMs }))
+    .filter((r) => r.at)
     .sort((a, b) => b.at - a.at).slice(keep)
     .filter((r) => Date.now() - r.at > maxAgeHours * 3600000 && isFree(r.path));
 }

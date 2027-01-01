@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 process.env.AVATAR_DATA_ROOT = fs.mkdtempSync(path.join(os.tmpdir(), 'avatar-brand-'));
 const C = await import('./companyProfileCore.mjs');
 const B = await import('./brandPages.mjs');
+const { inlineScriptHashes } = await import('./securityHeaders.mjs');
 let n = 0; const t = (name, fn) => { C.resetProfile(); fn(); n += 1; console.log('  ok', name); };
 const root = path.resolve(import.meta.dirname, '..', '..');
 const page = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
@@ -39,6 +40,22 @@ t('a name with script or $ signs in it cannot break the page', () => {
 t('the page shown before sign in holds no money, Tally or rights settings', () => {
   assert.deepEqual(Object.keys(C.publicProfile()).sort(), ['app', 'brand', 'company', 'words']);
   assert.deepEqual(Object.keys(C.publicProfile().brand).sort(), ['mode', 'name']);
+});
+t('the page rules allow every script in the page as it is sent, whatever the company is called', () => {
+  const offline = fs.readFileSync(path.join(root, 'public', 'offline.html'), 'utf8');
+  const dist = fs.mkdtempSync(path.join(os.tmpdir(), 'brand-pages-'));
+  fs.writeFileSync(path.join(dist, 'index.html'), page); fs.writeFileSync(path.join(dist, 'offline.html'), offline);
+  const routes = {}; B.brandPages(dist).attach({ get: (p, h) => [].concat(p).forEach((one) => { routes[one] = h; }) });
+  for (const name of ['Avatar', 'Sharma & Sons', "D'Souza </script>"]) {
+    C.useProfile({ app: { name } });
+    for (const at of ['/', '/offline.html']) {
+      const res = { h: {}, setHeader(k, v) { this.h[k] = v; }, set() { return this; }, type() { return this; }, send(b) { this.body = b; } };
+      routes[at]({}, res);
+      const need = inlineScriptHashes(res.body);
+      assert.ok(need.length && need.every((x) => res.h['Content-Security-Policy'].includes(x)), `${at} ${name}`);
+    }
+  }
+  fs.rmSync(dist, { recursive: true, force: true });
 });
 fs.rmSync(process.env.AVATAR_DATA_ROOT, { recursive: true, force: true, maxRetries: 3 });
 console.log(`brandPages: ${n} passed`);
